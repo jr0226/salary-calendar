@@ -875,6 +875,16 @@
       return `${h}:${m}:${s}`;
     }
 
+    function countStandardWeekdays(year, monthIndex) {
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      let count = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(year, monthIndex, d).getDay();
+        if (dow >= 1 && dow <= 5) count++;
+      }
+      return count;
+    }
+
     function getWorkMetrics(now) {
       const startMin = parseTimeToMinutes(config.startTime);
       let endMin = parseTimeToMinutes(config.endTime);
@@ -884,8 +894,10 @@
       const dailyHours = totalWorkMinutes / 60;
       const totalWorkSeconds = totalWorkMinutes * 60;
 
-      const attendedDaysCount = Object.values(monthDays).filter(Boolean).length;
-      const dailySalary = attendedDaysCount > 0 ? config.monthlySalary / attendedDaysCount : 0;
+      const standardWeekdaysM = countStandardWeekdays(activeYear, activeMonth);
+      const attendedDaysN = Object.values(monthDays).filter(Boolean).length;
+      const dailySalary = standardWeekdaysM > 0 ? config.monthlySalary / standardWeekdaysM : 0;
+      const estimatedMonthTotal = attendedDaysN * dailySalary;
       const hourlyRate = dailyHours > 0 ? dailySalary / dailyHours : 0;
       const perSecondRate = totalWorkSeconds > 0 ? dailySalary / totalWorkSeconds : 0;
 
@@ -895,8 +907,10 @@
 
       return {
         dailyHours,
-        attendedDaysCount,
+        standardWeekdaysM,
+        attendedDaysN,
         dailySalary,
+        estimatedMonthTotal,
         hourlyRate,
         perSecondRate,
         startMs,
@@ -944,7 +958,7 @@
 
       const metrics = getWorkMetrics(now);
       const curr = config.currency || 'RM';
-      calSubtitleEl.textContent = `本月出勤 N = ${metrics.attendedDaysCount} 天 · 日薪 ${curr} ${metrics.dailySalary.toFixed(2)}`;
+      calSubtitleEl.textContent = `本月标准工作日 ${metrics.standardWeekdaysM} 天 · 实际出勤 ${metrics.attendedDaysN} 天 · 日薪 ${curr} ${metrics.dailySalary.toFixed(2)} · 本月预计 ${curr} ${metrics.estimatedMonthTotal.toFixed(2)}`;
 
       calendarGrid.innerHTML = '';
 
