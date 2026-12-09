@@ -716,111 +716,288 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #f3f4f6;
+      background: #fff;
       color: #1f2937;
-      font-family: "Segoe UI", system-ui, sans-serif;
+      font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
       flex-direction: column;
       overflow: hidden;
+      user-select: none;
     }
     .boss-overlay.active { display: flex; }
 
-    .boss-topbar {
-      height: 40px;
-      background: #1e293b;
-      color: #e2e8f0;
+    /* Mode A: Authentic Excel */
+    .boss-excel {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      background: #fff;
+      overflow: hidden;
+    }
+    .boss-excel.active { display: flex; }
+
+    .xl-titlebar {
+      height: 32px;
+      background: #217346;
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
+      padding: 0 12px;
       font-size: 12px;
       flex-shrink: 0;
     }
-    .boss-mode-tabs {
+    .xl-title-left {
       display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .xl-autosave {
+      font-size: 11px;
+      opacity: 0.9;
+      background: rgba(255,255,255,0.14);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .xl-mode-switch {
+      display: flex;
+      align-items: center;
       gap: 6px;
     }
-    .boss-tab {
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.15);
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .boss-tab.active {
-      background: #3b82f6;
-      border-color: #3b82f6;
+    .xl-mode-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
       color: #fff;
-    }
-    .boss-exit-btn {
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.08);
-      color: #f8fafc;
-      font-size: 12px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
       cursor: pointer;
+    }
+    .xl-mode-btn:hover { background: rgba(255,255,255,0.22); }
+
+    .xl-ribbon-tabs {
+      height: 28px;
+      background: #f3f2f1;
+      border-bottom: 1px solid #d2d0ce;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 16px;
+      font-size: 12px;
+      color: #323130;
+      flex-shrink: 0;
+    }
+    .xl-ribbon-tab { cursor: pointer; padding: 4px 2px; }
+    .xl-ribbon-tab.active {
+      color: #217346;
+      font-weight: 600;
+      border-bottom: 2px solid #217346;
     }
 
-    /* Boss Mode 1: Excel/BI */
-    .boss-excel {
+    .xl-formulabar {
+      height: 28px;
+      background: #fff;
+      border-bottom: 1px solid #d2d0ce;
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .xl-namebox {
+      width: 68px;
+      height: 100%;
+      border-right: 1px solid #d2d0ce;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: #323130;
+      background: #faf9f8;
+    }
+    .xl-fx-icon {
+      width: 32px;
+      text-align: center;
+      color: #605e5c;
+      font-style: italic;
+      font-family: Georgia, serif;
+      border-right: 1px solid #edebe9;
+    }
+    .xl-fx-input {
+      flex: 1;
+      padding: 0 10px;
+      color: #201f1e;
+      font-family: "Consolas", "Segoe UI", monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .xl-grid-wrap {
       flex: 1;
       overflow: auto;
-      padding: 16px;
-      background: #f8fafc;
+      background: #fff;
+    }
+    .xl-table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 820px;
+      font-size: 12px;
+      table-layout: fixed;
+    }
+    .xl-table th, .xl-table td {
+      border: 1px solid #d4d4d4;
+      height: 25px;
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .xl-table th {
+      background: #f3f2f1;
+      color: #484644;
+      font-weight: 600;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .xl-row-num {
+      width: 38px;
+      background: #f3f2f1;
+      color: #484644;
+      text-align: center !important;
+      font-weight: 600;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+    .xl-table td {
+      color: #201f1e;
+      cursor: cell;
+    }
+    .xl-table td.xl-selected {
+      outline: 2px solid #217346;
+      outline-offset: -2px;
+      background: rgba(33, 115, 70, 0.06);
+    }
+    .xl-table tr.xl-header-row td {
+      background: #e9f2ec;
+      font-weight: 700;
+      color: #185c37;
+    }
+    .xl-badge-ok { color: #107c10; font-weight: 600; }
+    .xl-badge-warn { color: #ca5010; font-weight: 600; }
+    .xl-badge-wait { color: #0078d4; font-weight: 600; }
+
+    .xl-sheetbar {
+      height: 26px;
+      background: #f3f2f1;
+      border-top: 1px solid #d2d0ce;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .xl-sheet-tab {
+      padding: 3px 12px;
+      font-size: 11px;
+      color: #484644;
+      background: #e1dfdd;
+      border: 1px solid #c8c6c4;
+      border-bottom: none;
+      cursor: pointer;
+    }
+    .xl-sheet-tab.active {
+      background: #fff;
+      color: #217346;
+      font-weight: 700;
+      border-top: 2px solid #217346;
+    }
+
+    .xl-statusbar {
+      height: 24px;
+      background: #217346;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .xl-stats { display: flex; gap: 16px; }
+    .boss-sync-exit {
+      cursor: pointer;
+      opacity: 0.85;
+    }
+    .boss-sync-exit:hover { opacity: 1; text-decoration: underline; }
+
+    /* Mode B: Live WCS/ECS Terminal */
+    .boss-terminal-wrap {
+      flex: 1;
       display: none;
       flex-direction: column;
-      gap: 14px;
-    }
-    .boss-excel.active { display: flex; }
-    .excel-kpis {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-    .excel-kpi {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 12px;
-    }
-    .excel-kpi-label { font-size: 11px; color: #64748b; }
-    .excel-kpi-val { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 4px; }
-    .excel-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #fff;
-      font-size: 12px;
-      border: 1px solid #cbd5e1;
-    }
-    .excel-table th, .excel-table td {
-      border: 1px solid #e2e8f0;
-      padding: 7px 10px;
-      text-align: left;
-    }
-    .excel-table th {
-      background: #f1f5f9;
-      font-weight: 600;
-      color: #334155;
-    }
-
-    /* Boss Mode 2: Terminal */
-    .boss-terminal {
-      flex: 1;
-      overflow: auto;
-      padding: 16px;
       background: #0d1117;
       color: #c9d1d9;
       font-family: "Cascadia Code", "Consolas", monospace;
       font-size: 13px;
-      line-height: 1.55;
-      display: none;
+      overflow: hidden;
     }
-    .boss-terminal.active { display: block; }
+    .boss-terminal-wrap.active { display: flex; }
+    .term-header {
+      height: 32px;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #8b949e;
+      flex-shrink: 0;
+    }
+    .term-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      line-height: 1.55;
+      user-select: text;
+    }
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #0d1117;
+      border-top: 1px solid #21262d;
+      flex-shrink: 0;
+    }
+    .term-prompt { color: #3fb950; font-weight: 600; white-space: nowrap; }
+    .term-cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f0f6fc;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .term-statusbar {
+      height: 22px;
+      background: #161b22;
+      border-top: 1px solid #30363d;
+      color: #8b949e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
     .term-green { color: #3fb950; }
     .term-cyan { color: #58a6ff; }
     .term-yellow { color: #d29922; }
+    .term-muted { color: #8b949e; }
 
     /* Responsive */
     @media (max-width: 520px) {
@@ -1050,64 +1227,72 @@
 
   <!-- Boss Key Overlay -->
   <div id="bossOverlay" class="boss-overlay">
-    <div class="boss-topbar">
-      <div class="boss-mode-tabs">
-        <button id="bossTabExcel" class="boss-tab active">📊 Excel/BI 季度财务报表</button>
-        <button id="bossTabTerm" class="boss-tab">💻 生产环境编译终端</button>
-      </div>
-      <button id="bossExitBtn" class="boss-exit-btn">退出伪装 (B / Esc)</button>
-    </div>
-
+    <!-- Mode A: Realistic Excel -->
     <div id="bossExcel" class="boss-excel active">
-      <div class="excel-kpis">
-        <div class="excel-kpi">
-          <div class="excel-kpi-label">Q4 营业总收入 (MYR)</div>
-          <div class="excel-kpi-val">1,482,910.00</div>
+      <div class="xl-titlebar">
+        <div class="xl-title-left">
+          <span>📊</span>
+          <strong>ASRS_Shuttle_Deployment_Schedule_MY_TH_2026.xlsx</strong>
+          <span class="xl-autosave">自动保存: 开</span>
         </div>
-        <div class="excel-kpi">
-          <div class="excel-kpi-label">运营成本同比</div>
-          <div class="excel-kpi-val" style="color:#059669;">-4.2%</div>
-        </div>
-        <div class="excel-kpi">
-          <div class="excel-kpi-label">毛利率 (Gross Margin)</div>
-          <div class="excel-kpi-val">38.6%</div>
-        </div>
-        <div class="excel-kpi">
-          <div class="excel-kpi-label">应收账款周转天数</div>
-          <div class="excel-kpi-val">31.4 天</div>
+        <div class="xl-mode-switch">
+          <button id="switchToTermBtn" class="xl-mode-btn" title="切换到 WCS 监控终端">WCS Terminal</button>
         </div>
       </div>
-      <table class="excel-table">
-        <thead>
-          <tr>
-            <th>科目编号</th>
-            <th>部门 / 业务线</th>
-            <th>Q3 实际支出</th>
-            <th>Q4 预算核定</th>
-            <th>当前执行率</th>
-            <th>状态</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>FIN-101</td><td>核心研发与基础设施</td><td>312,400.00</td><td>325,000.00</td><td>86.4%</td><td>正常推进</td></tr>
-          <tr><td>FIN-104</td><td>华南区渠道拓展</td><td>184,200.00</td><td>190,000.00</td><td>91.2%</td><td>已复核</td></tr>
-          <tr><td>FIN-208</td><td>云资源与算力采购</td><td>96,550.00</td><td>110,000.00</td><td>78.9%</td><td>待对账</td></tr>
-          <tr><td>FIN-312</td><td>人力与行政合规</td><td>245,000.00</td><td>245,000.00</td><td>94.0%</td><td>已归档</td></tr>
-          <tr><td>FIN-405</td><td>年度审计与税务筹划</td><td>42,000.00</td><td>45,000.00</td><td>62.0%</td><td>进行中</td></tr>
-        </tbody>
-      </table>
+
+      <div class="xl-ribbon-tabs">
+        <span class="xl-ribbon-tab">文件</span>
+        <span class="xl-ribbon-tab active">开始</span>
+        <span class="xl-ribbon-tab">插入</span>
+        <span class="xl-ribbon-tab">页面布局</span>
+        <span class="xl-ribbon-tab">公式</span>
+        <span class="xl-ribbon-tab">数据</span>
+        <span class="xl-ribbon-tab">审阅</span>
+        <span class="xl-ribbon-tab">视图</span>
+      </div>
+
+      <div class="xl-formulabar">
+        <div id="xlNameBox" class="xl-namebox">A1</div>
+        <div class="xl-fx-icon">fx</div>
+        <div id="xlFxInput" class="xl-fx-input">ASRS 自动化立体库与 AGV 部署排期表 (MY / TH 2026)</div>
+      </div>
+
+      <div class="xl-grid-wrap">
+        <table id="xlTable" class="xl-table"></table>
+      </div>
+
+      <div class="xl-sheetbar">
+        <button class="xl-sheet-tab active" data-sheet="0">排期进度</button>
+        <button class="xl-sheet-tab" data-sheet="1">设备BOM清单</button>
+        <button class="xl-sheet-tab" data-sheet="2">现场调试日志</button>
+      </div>
+
+      <div class="xl-statusbar">
+        <span>就绪</span>
+        <div class="xl-stats">
+          <span id="xlStatAvg">平均值: -</span>
+          <span id="xlStatCount">计数: 1</span>
+          <span id="xlStatSum">求和: -</span>
+          <span id="bossExitExcel" class="boss-sync-exit">Sync: Online</span>
+        </div>
+      </div>
     </div>
 
-    <div id="bossTerminal" class="boss-terminal">
-      <div><span class="term-cyan">[prod-builder@ap-southeast-1 ~/core-service]$</span> npm run build:prod -- --parallel</div>
-      <div><span class="term-green">✔</span> Resolving workspace dependencies (418 packages)... done in 1.24s</div>
-      <div><span class="term-green">✔</span> TypeScript typecheck passed with 0 errors.</div>
-      <div><span class="term-cyan">[vite]</span> bundling 1,284 modules for production...</div>
-      <div>dist/assets/index-8f2a9c10.js &nbsp;&nbsp;&nbsp; 142.84 kB │ gzip: 44.12 kB</div>
-      <div>dist/assets/vendor-3c91e04b.js &nbsp;&nbsp; 318.05 kB │ gzip: 98.40 kB</div>
-      <div><span class="term-green">✔</span> Build completed in 4.82s.</div>
-      <div><span class="term-yellow">ℹ</span> Running post-build integrity check &amp; sourcemaps upload...</div>
-      <div><span class="term-green">✔</span> All 42 integration tests passed. Ready for deployment.</div>
+    <!-- Mode B: Live WCS/ECS Terminal -->
+    <div id="bossTerminal" class="boss-terminal-wrap">
+      <div class="term-header">
+        <span>engineer@wcs-prod-my: ~/wcs-core-cluster (SSH)</span>
+        <button id="switchToExcelBtn" class="xl-mode-btn">Excel 排期表</button>
+      </div>
+      <div id="termBody" class="term-body"></div>
+      <div class="term-input-row">
+        <span class="term-prompt">engineer@wcs-prod-my:~$</span>
+        <input id="termCmdInput" class="term-cmd-input" type="text" placeholder="输入 status / ping / help 并回车..." autocomplete="off" />
+      </div>
+      <div class="term-statusbar">
+        <span>WCS-CORE v4.12.8 | ECS-GW01: CONNECTED (12ms)</span>
+        <span id="bossExitTerm" class="boss-sync-exit">Sync: Online</span>
+      </div>
     </div>
   </div>
 
@@ -1396,16 +1581,25 @@
     const importFile = document.getElementById('importFile');
 
     const bossOverlay = document.getElementById('bossOverlay');
-    const bossTabExcel = document.getElementById('bossTabExcel');
-    const bossTabTerm = document.getElementById('bossTabTerm');
-    const bossExitBtn = document.getElementById('bossExitBtn');
     const bossExcel = document.getElementById('bossExcel');
     const bossTerminal = document.getElementById('bossTerminal');
+    const switchToTermBtn = document.getElementById('switchToTermBtn');
+    const switchToExcelBtn = document.getElementById('switchToExcelBtn');
+    const bossExitExcel = document.getElementById('bossExitExcel');
+    const bossExitTerm = document.getElementById('bossExitTerm');
+    const xlTable = document.getElementById('xlTable');
+    const xlNameBox = document.getElementById('xlNameBox');
+    const xlFxInput = document.getElementById('xlFxInput');
+    const xlStatAvg = document.getElementById('xlStatAvg');
+    const xlStatCount = document.getElementById('xlStatCount');
+    const xlStatSum = document.getElementById('xlStatSum');
+    const termBody = document.getElementById('termBody');
+    const termCmdInput = document.getElementById('termCmdInput');
 
     // Web Audio API gentle chime (no external files)
     let audioCtx = null;
     function playChime() {
-      if (!config.soundEnabled) return;
+      if (!config.soundEnabled || bossActive) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const now = audioCtx.currentTime;
@@ -1839,42 +2033,239 @@
       soundBtn.classList.toggle('active', config.soundEnabled);
     }
 
-    // Boss Key
+    // Boss Key: Interactive Excel + Live WCS/ECS Terminal
+    const XL_COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const XL_SHEETS = [
+      {
+        name: '排期进度',
+        rows: [
+          ['项目模块 / 设备名称', '设备型号', '数量', '调试进度', '单价 (MYR)', '交付状态', '预计验收日期'],
+          ['Four-Way Shuttle Rack System (4层穿梭车立体库)', 'FWS-1500-HD', 12, '88%', 145000, 'In Commissioning', '2026-12-22'],
+          ['AiTEN Reach Truck AGV Commissioning', 'AiTEN-AR15', 6, '100%', 98000, 'FAT Passed', '2026-12-10'],
+          ['WCS/ECS Interface Stress Test', 'WCS-CORE-v4', 1, '72%', 65000, 'In Commissioning', '2026-12-18'],
+          ['Pallet Conveyor & Lifter Alignment', 'CONV-PL-2000', 18, '95%', 24000, 'FAT Passed', '2026-12-14'],
+          ['High-Speed Spiral Chute & Diverter', 'SPR-DV-800', 4, '60%', 42000, 'Pending WCS', '2026-12-28'],
+          ['RFID & Barcode Vision Gate', 'VIS-CAM-4K', 8, '100%', 15500, 'FAT Passed', '2026-12-08'],
+          ['Auto-Charging Station & BMS Sync', 'CHG-48V-200A', 6, '85%', 18000, 'In Commissioning', '2026-12-19'],
+          ['总计 / 预算含税 (+8% SST)', '', '=SUM(C2:C8)', '=AVERAGE(D2:D8)', '=SUM(E2:E8)*1.08', '进行中', '2026-12-28']
+        ]
+      },
+      {
+        name: '设备BOM清单',
+        rows: [
+          ['物料编码', '部件名称', '规格参数', '需求数量', '单价 (MYR)', '库存状态', '供应商'],
+          ['BOM-ASRS-01', '四向穿梭车驱动模组', '48V Servo / 1.5kW', 24, 6800, '已到货', 'Siemens MY'],
+          ['BOM-AGV-04', '激光 SLAM 导航雷达', 'SICK NAV350', 6, 14200, '已到货', 'SICK Sensor'],
+          ['BOM-PLC-09', '主控 PLC CPU 模块', 'S7-1500 1516-3', 4, 18500, '调试中', 'Siemens MY'],
+          ['BOM-NET-12', '工业级环网交换机', 'Moxa EDS-510E', 10, 4200, '已到货', 'Moxa'],
+          ['BOM-PWR-03', '超级电容快充模组', '48V 200A', 6, 9600, '在途', 'AiTEN Power'],
+          ['BOM-SEN-22', '光电防撞传感器', 'Omron E3Z-D62', 64, 320, '已到货', 'Omron']
+        ]
+      },
+      {
+        name: '现场调试日志',
+        rows: [
+          ['日期', '班次', '区域 / 通道', '调试内容', '负责人', '耗时(h)', '结果'],
+          ['2026-12-09', '早班', 'R01-R04', 'Shuttle #01-#04 空载换向测试', 'Alex Tan', 3.5, 'PASS'],
+          ['2026-12-09', '早班', 'Bay_A', 'AiTEN AGV 自动回充对接校准', 'Lim Wei', 2.0, 'PASS'],
+          ['2026-12-09', '午班', 'WCS-GW01', 'ECS 心跳包并发压测 (500 msg/s)', 'Jason', 4.0, 'PASS'],
+          ['2026-12-09', '午班', 'Lifter-02', '提升机 3 层光电限位微调', 'Alex Tan', 1.5, '进行中']
+        ]
+      }
+    ];
+
+    let activeSheetIdx = 0;
+    let selectedCell = { r: 0, c: 0 };
+
+    function renderExcelSheet() {
+      const sheet = XL_SHEETS[activeSheetIdx] || XL_SHEETS[0];
+      let html = '<thead><tr><th class="xl-row-num"></th>';
+      XL_COLS.forEach(col => { html += `<th>${col}</th>`; });
+      html += '</tr></thead><tbody>';
+
+      sheet.rows.forEach((row, rIdx) => {
+        const isHeader = rIdx === 0;
+        html += `<tr class="${isHeader ? 'xl-header-row' : ''}"><td class="xl-row-num">${rIdx + 1}</td>`;
+        for (let cIdx = 0; cIdx < XL_COLS.length; cIdx++) {
+          const val = row[cIdx] !== undefined ? row[cIdx] : '';
+          const isSel = selectedCell.r === rIdx && selectedCell.c === cIdx;
+          let cls = isSel ? 'xl-selected' : '';
+          if (!isHeader && cIdx === 5) {
+            if (String(val).includes('Passed') || val === '已到货' || val === 'PASS') cls += ' xl-badge-ok';
+            else if (String(val).includes('Pending') || val === '在途') cls += ' xl-badge-warn';
+            else if (String(val).includes('Commissioning') || val === '调试中') cls += ' xl-badge-wait';
+          }
+          let displayVal = val;
+          if (typeof val === 'number' && cIdx === 4) displayVal = val.toLocaleString('en-US', { minimumFractionDigits: 2 });
+          html += `<td class="${cls}" data-r="${rIdx}" data-c="${cIdx}">${displayVal}</td>`;
+        }
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      xlTable.innerHTML = html;
+
+      xlTable.querySelectorAll('td[data-r]').forEach(td => {
+        td.addEventListener('click', () => {
+          selectedCell = { r: Number(td.dataset.r), c: Number(td.dataset.c) };
+          updateExcelSelection();
+        });
+        td.addEventListener('dblclick', () => {
+          const r = Number(td.dataset.r);
+          const c = Number(td.dataset.c);
+          const curVal = XL_SHEETS[activeSheetIdx].rows[r][c] ?? '';
+          const nextVal = prompt(`编辑单元格 ${XL_COLS[c]}${r + 1}:`, String(curVal));
+          if (nextVal !== null) {
+            const num = Number(nextVal);
+            XL_SHEETS[activeSheetIdx].rows[r][c] = (!Number.isNaN(num) && nextVal.trim() !== '') ? num : nextVal;
+            renderExcelSheet();
+            updateExcelSelection();
+          }
+        });
+      });
+      updateExcelSelection();
+    }
+
+    function updateExcelSelection() {
+      xlTable.querySelectorAll('td[data-r]').forEach(td => {
+        const match = Number(td.dataset.r) === selectedCell.r && Number(td.dataset.c) === selectedCell.c;
+        td.classList.toggle('xl-selected', match);
+      });
+      const coord = `${XL_COLS[selectedCell.c]}${selectedCell.r + 1}`;
+      xlNameBox.textContent = coord;
+      const rawVal = XL_SHEETS[activeSheetIdx].rows[selectedCell.r]?.[selectedCell.c] ?? '';
+      xlFxInput.textContent = String(rawVal);
+
+      const numVal = Number(String(rawVal).replace(/,/g, ''));
+      if (!Number.isNaN(numVal) && String(rawVal).trim() !== '') {
+        xlStatAvg.textContent = `平均值: ${numVal.toLocaleString()}`;
+        xlStatCount.textContent = '计数: 1';
+        xlStatSum.textContent = `求和: ${numVal.toLocaleString()}`;
+      } else {
+        xlStatAvg.textContent = '平均值: -';
+        xlStatCount.textContent = '计数: 1';
+        xlStatSum.textContent = '求和: -';
+      }
+    }
+
+    document.querySelectorAll('.xl-sheet-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeSheetIdx = Number(tab.dataset.sheet) || 0;
+        document.querySelectorAll('.xl-sheet-tab').forEach(t => t.classList.toggle('active', t === tab));
+        selectedCell = { r: 0, c: 0 };
+        renderExcelSheet();
+      });
+    });
+
+    // Live WCS/ECS Terminal Stream
+    let termTimer = null;
+    const TERM_TEMPLATES = [
+      () => `[ECS-GW01] <span class="term-green">INFO</span>  Shuttle #0${1 + Math.floor(Math.random() * 8)} heartbeat OK | Pos=(R0${1 + Math.floor(Math.random() * 4)}-B${10 + Math.floor(Math.random() * 20)}-L0${1 + Math.floor(Math.random() * 4)}) | Batt=${85 + Math.floor(Math.random() * 15)}%`,
+      () => `[WCS-CORE] <span class="term-cyan">TASK</span>  Inbound pallet #PL-${8000 + Math.floor(Math.random() * 999)} routed -> Conveyor_In_0${1 + Math.floor(Math.random() * 4)} (${12 + Math.floor(Math.random() * 18)}ms)`,
+      () => `[AGV-AiTEN] <span class="term-yellow">SYNC</span>  ReachTruck-0${1 + Math.floor(Math.random() * 4)} idle at Charger_Bay_${['A', 'B', 'C'][Math.floor(Math.random() * 3)]}`,
+      () => `[PLC-S715] <span class="term-green">ACK</span>   Lifter-0${1 + Math.floor(Math.random() * 2)} safety interlock verified | Cycle=${(1.2 + Math.random() * 0.6).toFixed(2)}s`
+    ];
+
+    function appendTermLine(htmlLine) {
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}.${String(now.getMilliseconds()).padStart(3, '0')}`;
+      const div = document.createElement('div');
+      div.innerHTML = `<span class="term-muted">[${ts}]</span> ${htmlLine}`;
+      termBody.appendChild(div);
+      while (termBody.children.length > 80) termBody.removeChild(termBody.firstChild);
+      termBody.scrollTop = termBody.scrollHeight;
+    }
+
+    function startTermStream() {
+      if (termBody.children.length === 0) {
+        appendTermLine('<span class="term-cyan">[WCS-CORE]</span> Connected to MY-TH Prod Cluster (10.24.8.15:9001)');
+        appendTermLine(TERM_TEMPLATES[0]());
+        appendTermLine(TERM_TEMPLATES[1]());
+      }
+      if (termTimer) clearInterval(termTimer);
+      termTimer = setInterval(() => {
+        if (!bossActive || bossMode !== 'term') return;
+        const fn = TERM_TEMPLATES[Math.floor(Math.random() * TERM_TEMPLATES.length)];
+        appendTermLine(fn());
+      }, 1800);
+    }
+
+    function stopTermStream() {
+      if (termTimer) { clearInterval(termTimer); termTimer = null; }
+    }
+
+    termCmdInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const cmd = termCmdInput.value.trim();
+      termCmdInput.value = '';
+      appendTermLine(`<span class="term-green">engineer@wcs-prod-my:~$</span> ${cmd || ''}`);
+      const lower = cmd.toLowerCase();
+      if (lower === 'clear') {
+        termBody.innerHTML = '';
+      } else if (lower === 'status') {
+        appendTermLine('<span class="term-green">CLUSTER OK</span> | Shuttles: 12/12 Online | AGVs: 6/6 Ready | Queue: 3 tasks');
+      } else if (lower.startsWith('ping')) {
+        appendTermLine('PING ecs-gw01.prod.local (10.24.8.20): 56 data bytes — time=1.42 ms');
+      } else if (lower === 'help') {
+        appendTermLine('Available commands: <span class="term-cyan">status</span>, <span class="term-cyan">ping</span>, <span class="term-cyan">clear</span>, <span class="term-cyan">help</span>');
+      } else if (cmd) {
+        appendTermLine(`<span class="term-yellow">WCS-SHELL:</span> executed '${cmd}' -> exit code 0 (OK)`);
+      }
+    });
+
     function updateBossDisguise() {
       bossOverlay.classList.toggle('active', bossActive);
       if (bossActive) {
-        bossTabExcel.classList.toggle('active', bossMode === 'excel');
-        bossTabTerm.classList.toggle('active', bossMode === 'term');
         bossExcel.classList.toggle('active', bossMode === 'excel');
         bossTerminal.classList.toggle('active', bossMode === 'term');
         if (bossMode === 'excel') {
-          document.title = 'Q4_Financial_Report_v3.xlsx - Excel';
+          document.title = 'ASRS_Shuttle_Deployment_Schedule_MY_TH_2026.xlsx - Excel';
           dynamicFavicon.href = EXCEL_FAVICON;
+          stopTermStream();
+          renderExcelSheet();
         } else {
-          document.title = 'prod-builder@ap-southeast-1: ~/core-service';
+          document.title = 'engineer@wcs-prod-my: ~/wcs-core-cluster';
           dynamicFavicon.href = TERM_FAVICON;
+          startTermStream();
+          setTimeout(() => termCmdInput.focus(), 50);
         }
       } else {
+        stopTermStream();
         dynamicFavicon.href = NORMAL_FAVICON;
         updateUI();
       }
     }
 
     bossBtn.addEventListener('click', () => { bossActive = !bossActive; updateBossDisguise(); });
-    bossExitBtn.addEventListener('click', () => { bossActive = false; updateBossDisguise(); });
-    bossTabExcel.addEventListener('click', () => { bossMode = 'excel'; updateBossDisguise(); });
-    bossTabTerm.addEventListener('click', () => { bossMode = 'term'; updateBossDisguise(); });
+    bossExitExcel.addEventListener('click', () => { bossActive = false; updateBossDisguise(); });
+    bossExitTerm.addEventListener('click', () => { bossActive = false; updateBossDisguise(); });
+    switchToTermBtn.addEventListener('click', () => { bossMode = 'term'; updateBossDisguise(); });
+    switchToExcelBtn.addEventListener('click', () => { bossMode = 'excel'; updateBossDisguise(); });
 
+    let lastEscMs = 0;
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        if (e.key === 'Escape' && bossActive) {
+          const now = Date.now();
+          if (now - lastEscMs < 500) {
+            bossActive = false;
+            updateBossDisguise();
+          }
+          lastEscMs = now;
+        }
+        return;
+      }
       if (e.key === 'b' || e.key === 'B') {
         e.preventDefault();
         bossActive = !bossActive;
         updateBossDisguise();
       } else if (e.key === 'Escape' && bossActive) {
-        bossActive = false;
-        updateBossDisguise();
+        const now = Date.now();
+        if (now - lastEscMs < 500) {
+          bossActive = false;
+          updateBossDisguise();
+        }
+        lastEscMs = now;
       }
     });
 
