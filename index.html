@@ -4,50 +4,55 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实时日历工资计算器</title>
+  <link id="dynamicFavicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2310b981'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>$</text></svg>" />
   <style>
     :root {
-      --bg-page: #090d14;
-      --bg-card: rgba(18, 24, 34, 0.78);
-      --bg-sub: rgba(255, 255, 255, 0.045);
-      --bg-sub-hover: rgba(255, 255, 255, 0.09);
+      --bg-page: #0a0f14;
+      --bg-glow-1: rgba(16, 185, 129, 0.14);
+      --bg-glow-2: rgba(56, 189, 248, 0.10);
+      --bg-glow-3: rgba(132, 204, 22, 0.08);
+      --card-rgb: 18, 25, 34;
+      --card-alpha: 0.80;
+      --bg-card: rgba(var(--card-rgb), var(--card-alpha));
+      --bg-sub: rgba(255, 255, 255, 0.048);
+      --bg-sub-hover: rgba(255, 255, 255, 0.095);
       --border: rgba(255, 255, 255, 0.11);
       --text-primary: #f3f7fc;
       --text-secondary: #9aa7bc;
       --text-muted: #657287;
-      --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --emerald-bg: rgba(16, 185, 129, 0.16);
-      --emerald-border: rgba(16, 185, 129, 0.42);
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-bg: rgba(16, 185, 129, 0.16);
+      --accent-border: rgba(16, 185, 129, 0.42);
       --amber: #f59e0b;
       --cyan: #38bdf8;
+      --danger: #f87171;
+      --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       min-height: 100%;
       font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
       color: var(--text-primary);
       background:
-        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 15% 15%, var(--bg-glow-1) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, var(--bg-glow-2) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, var(--bg-glow-3) 0%, transparent 45%),
         var(--bg-page);
       -webkit-font-smoothing: antialiased;
+      transition: background 0.3s ease, color 0.25s ease;
     }
 
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       margin: 0 auto;
-      padding: 18px 14px 28px;
+      padding: 16px 14px 32px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .glass-card {
@@ -56,8 +61,40 @@
       -webkit-backdrop-filter: blur(24px) saturate(150%);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Health Reminder Banner */
+    .health-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.14));
+      border: 1px solid var(--accent-border);
+      animation: slideDown 0.25s ease;
+      flex-wrap: wrap;
+    }
+    .health-banner.show { display: flex; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .health-banner-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .health-banner-actions {
+      display: flex;
+      gap: 6px;
     }
 
     /* Top Bar */
@@ -65,8 +102,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
@@ -77,7 +114,7 @@
       padding: 5px 11px;
       border-radius: 999px;
       background: var(--bg-sub);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
       font-size: 12px;
       font-weight: 500;
       color: var(--text-secondary);
@@ -92,15 +129,12 @@
     }
 
     .status-pill.working .status-dot {
-      background: var(--emerald-bright);
-      box-shadow: 0 0 10px var(--emerald-bright);
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright);
       animation: pulse 1.6s ease-in-out infinite;
     }
-
-    .status-pill.rest .status-dot {
-      background: var(--text-muted);
-    }
-
+    .status-pill.rest .status-dot { background: var(--text-muted); }
+    .status-pill.lunch .status-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
     .status-pill.demo .status-dot {
       background: var(--cyan);
       box-shadow: 0 0 10px var(--cyan);
@@ -115,23 +149,25 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .btn-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 30px;
-      padding: 0 11px;
+      gap: 4px;
+      height: 29px;
+      padding: 0 10px;
       border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
       background: var(--bg-sub);
       color: var(--text-secondary);
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn-chip:hover {
@@ -140,9 +176,9 @@
     }
 
     .btn-chip.active {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-      color: var(--emerald-bright);
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: var(--accent-bright);
     }
 
     .btn-chip.demo-active {
@@ -151,175 +187,306 @@
       color: var(--cyan);
     }
 
-    .btn-chip svg {
-      width: 14px;
-      height: 14px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    /* Dynamic Hero Copy */
+    .hero-copy {
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+    .hero-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
-    /* Hero Earnings */
-    .hero {
-      margin-bottom: 14px;
-    }
-
-    .hero-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-      flex-wrap: wrap;
-    }
-
+    /* Hero Amount */
     .hero-label {
       font-size: 12px;
       color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .rate-text {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .money-display {
+    .hero-amount-row {
       display: flex;
       align-items: baseline;
       gap: 8px;
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum" 1;
-      line-height: 1.1;
+      flex-wrap: wrap;
     }
 
-    .money-currency {
-      font-size: clamp(18px, 4vw, 22px);
-      font-weight: 600;
-      color: var(--emerald-bright);
-    }
-
-    .money-amount {
-      font-size: clamp(32px, 8vw, 42px);
+    .currency {
+      font-size: 20px;
       font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    .hero-amount {
+      font-size: clamp(32px, 8vw, 44px);
+      font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
-      text-shadow: 0 0 26px rgba(16, 185, 129, 0.25);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      background: linear-gradient(180deg, var(--text-primary) 20%, var(--accent-bright) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    /* Progress Bar */
-    .progress-section {
-      margin-bottom: 14px;
+    /* Treat Pill */
+    .treat-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .treat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      user-select: none;
+    }
+    .treat-pill:hover {
+      transform: translateY(-1px);
+      background: var(--bg-sub-hover);
+    }
+    .treat-pill-hint {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    .progress-meta {
+    /* Work Progress Bar with Lunch Segment */
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-head {
       display: flex;
       justify-content: space-between;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-secondary);
       margin-bottom: 6px;
-      font-variant-numeric: tabular-nums;
     }
 
     .progress-track {
-      width: 100%;
-      height: 7px;
+      position: relative;
+      height: 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--bg-sub);
       overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-lunch-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(245, 158, 11, 0.28);
+      border-left: 1px dashed rgba(245, 158, 11, 0.7);
+      border-right: 1px dashed rgba(245, 158, 11, 0.7);
+      z-index: 1;
+      pointer-events: none;
     }
 
     .progress-fill {
+      position: relative;
+      z-index: 2;
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #059669 0%, #34d399 100%);
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
-      transition: width 0.15s linear;
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+      transition: width 0.3s ease;
     }
 
-    /* Stats Grid */
+    /* Countdown Strip (4 compact cards) */
+    .countdown-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .cd-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cd-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cd-value {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+    .cd-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Stats Row */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
+      margin-top: 12px;
     }
 
     .stat-box {
-      background: var(--bg-sub);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 11px 12px;
       border-radius: 13px;
-      padding: 11px 13px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
     }
 
     .stat-title {
       font-size: 11px;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       margin-bottom: 4px;
     }
 
     .stat-value {
       font-size: 17px;
-      font-weight: 600;
-      color: var(--text-primary);
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum" 1;
+      color: var(--text-primary);
     }
 
     .stat-sub {
       font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 3px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Paid Break Timer Card */
+    .break-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .break-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .break-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .break-live-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .break-amount {
+      font-size: 24px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
+      color: var(--accent-bright);
+    }
+    .break-timer-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .break-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-bg);
+      color: var(--accent-bright);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.15); }
+    .btn-primary.running {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+    }
+    .btn-danger-soft {
+      height: 29px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.08);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .break-totals {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Settings Drawer */
     .settings-drawer {
       display: none;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      flex-direction: column;
+      gap: 12px;
     }
+    .settings-drawer.open { display: flex; }
 
-    .settings-drawer.open {
-      display: block;
-    }
-
-    .preset-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .preset-label {
-      font-size: 11.5px;
+    .settings-section-title {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-secondary);
-    }
-
-    .preset-btn {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
-      font-size: 11.5px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .preset-btn:hover {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-      color: var(--emerald-bright);
+      margin-top: 2px;
     }
 
     .settings-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
@@ -334,21 +501,77 @@
       color: var(--text-secondary);
     }
 
-    .field input {
-      width: 100%;
+    .field input, .field select {
       height: 34px;
-      padding: 0 10px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      background: rgba(0, 0, 0, 0.28);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
       color: var(--text-primary);
+      padding: 0 10px;
       font-size: 13px;
-      font-variant-numeric: tabular-nums;
       outline: none;
     }
 
-    .field input:focus {
-      border-color: var(--emerald-bright);
+    .field input:focus, .field select:focus {
+      border-color: var(--accent-border);
+    }
+
+    .presets-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Theme Swatches */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .theme-swatch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-swatch.active {
+      border-color: var(--accent-border);
+      background: var(--accent-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .opacity-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .opacity-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .io-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Calendar Card */
@@ -358,81 +581,57 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .cal-title-group {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
 
     .cal-title {
       font-size: 15px;
       font-weight: 600;
-      color: var(--text-primary);
     }
 
     .cal-subtitle {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
     }
 
-    .reset-cal-btn {
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: var(--bg-sub);
-      color: var(--text-secondary);
-      font-size: 11.5px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .reset-cal-btn:hover {
-      background: var(--bg-sub-hover);
-      color: var(--text-primary);
-    }
-
-    .weekdays-row {
+    .weekdays {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(7, 1fr);
       gap: 6px;
       margin-bottom: 6px;
       text-align: center;
       font-size: 11px;
-      font-weight: 500;
       color: var(--text-muted);
+      font-weight: 600;
     }
 
-    .calendar-grid {
+    .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(7, 1fr);
       gap: 6px;
     }
 
     .day-cell {
-      aspect-ratio: 1 / 0.92;
-      min-height: 40px;
+      height: 40px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text-muted);
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: all 0.14s ease;
       position: relative;
       user-select: none;
     }
 
     .day-cell:hover {
+      background: var(--bg-sub-hover);
       transform: translateY(-1px);
-      background: rgba(255, 255, 255, 0.08);
     }
 
     .day-cell.empty {
@@ -442,148 +641,36 @@
       pointer-events: none;
     }
 
-    .day-cell.workday {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-      color: #e9fff6;
-    }
-
-    .day-cell.workday:hover {
-      background: rgba(16, 185, 129, 0.24);
+    .day-cell.working {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: var(--text-primary);
     }
 
     .day-cell.today {
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 1.5px var(--cyan);
     }
 
-    /* Toast hint */
-    .toast-hint {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(12px);
-      background: rgba(18, 24, 34, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--text-primary);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 999;
-      white-space: nowrap;
+    .day-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      margin-top: 2px;
+      background: transparent;
     }
 
-    .toast-hint.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Mini / PiP compact mode */
-    body.mini-mode {
-      background: #0b1018;
-      overflow: hidden;
-    }
-
-    body.mini-mode .container {
-      max-width: 100%;
-      padding: 8px;
-      gap: 0;
-    }
-
-    body.mini-mode .glass-card {
-      padding: 11px 13px;
-      border-radius: 14px;
-    }
-
-    body.mini-mode .calendar-card,
-    body.mini-mode .top-actions,
-    body.mini-mode .settings-drawer {
-      display: none !important;
-    }
-
-    body.mini-mode .top-bar {
-      margin-bottom: 6px;
-    }
-
-    body.mini-mode .status-pill {
-      padding: 3px 9px;
-      font-size: 11px;
-    }
-
-    body.mini-mode .hero {
-      margin-bottom: 8px;
-    }
-
-    body.mini-mode .money-amount {
-      font-size: 28px;
-    }
-
-    body.mini-mode .money-currency {
-      font-size: 16px;
-    }
-
-    body.mini-mode .progress-section {
-      margin-bottom: 8px;
-    }
-
-    body.mini-mode .progress-meta {
-      font-size: 10.5px;
-      margin-bottom: 4px;
-    }
-
-    body.mini-mode .progress-track {
-      height: 5px;
-    }
-
-    body.mini-mode .stats-grid {
-      gap: 7px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    body.mini-mode .stat-box {
-      padding: 7px 9px;
-      border-radius: 10px;
-    }
-
-    body.mini-mode .stat-title {
-      font-size: 10px;
-      margin-bottom: 2px;
-    }
-
-    body.mini-mode .stat-value {
-      font-size: 14px;
-    }
-
-    body.mini-mode .stat-sub {
-      display: none;
-    }
-
-    .day-num {
-      font-size: 13px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-    }
-
-    .day-tag {
-      font-size: 9.5px;
-      opacity: 0.82;
-      line-height: 1;
+    .day-cell.working .day-dot {
+      background: var(--accent-bright);
     }
 
     .cal-legend {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      margin-top: 10px;
       font-size: 11px;
-      color: var(--text-secondary);
+      color: var(--text-muted);
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -599,179 +686,557 @@
       gap: 5px;
     }
 
-    .legend-swatch {
+    .legend-box {
       width: 10px;
       height: 10px;
       border-radius: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.04);
     }
 
-    .legend-swatch.work {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
+    .legend-box.work {
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
     }
 
-    .legend-swatch.today {
-      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    .legend-box.off {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
     }
 
-    @media (max-width: 380px) {
-      .container {
-        padding: 10px 8px 20px;
-      }
-      .glass-card {
-        padding: 14px 12px;
-        border-radius: 16px;
-      }
-      .stats-grid, .settings-grid {
-        grid-template-columns: 1fr;
-      }
-      .day-cell {
-        min-height: 36px;
-        border-radius: 8px;
-      }
-      .day-tag {
-        display: none;
-      }
+    .toast-hint {
+      font-size: 11px;
+      color: var(--amber);
+      display: none;
+      margin-top: 6px;
+    }
+    .toast-hint.show { display: block; }
+
+    /* Boss Key Disguise Overlay */
+    .boss-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #f3f4f6;
+      color: #1f2937;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .boss-overlay.active { display: flex; }
+
+    .boss-topbar {
+      height: 40px;
+      background: #1e293b;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .boss-mode-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .boss-tab {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .boss-tab.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    .boss-exit-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Boss Mode 1: Excel/BI */
+    .boss-excel {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      background: #f8fafc;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .boss-excel.active { display: flex; }
+    .excel-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .excel-kpi {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .excel-kpi-label { font-size: 11px; color: #64748b; }
+    .excel-kpi-val { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 4px; }
+    .excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+    }
+    .excel-table th, .excel-table td {
+      border: 1px solid #e2e8f0;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .excel-table th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Boss Mode 2: Terminal */
+    .boss-terminal {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      display: none;
+    }
+    .boss-terminal.active { display: block; }
+    .term-green { color: #3fb950; }
+    .term-cyan { color: #58a6ff; }
+    .term-yellow { color: #d29922; }
+
+    /* Responsive */
+    @media (max-width: 520px) {
+      .countdown-strip { grid-template-columns: repeat(2, 1fr); }
+      .theme-grid { grid-template-columns: repeat(2, 1fr); }
+      .excel-kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 420px) {
+      .container { padding: 12px 10px 24px; }
+      .glass-card { padding: 14px; border-radius: 16px; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .day-cell { height: 36px; font-size: 12px; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <!-- Top Dashboard Card -->
+  <div class="container">
+    <!-- Health Reminder Banner -->
+    <div id="healthBanner" class="health-banner">
+      <div class="health-banner-text">
+        <span>💧</span>
+        <span id="healthBannerMsg">久坐提醒：起来喝口水、远眺 20 秒保护眼睛吧！</span>
+      </div>
+      <div class="health-banner-actions">
+        <button id="healthResetBtn" class="btn-chip active">已喝水重置</button>
+        <button id="healthSnoozeBtn" class="btn-chip">延后 10 分钟</button>
+      </div>
+    </div>
+
+    <!-- Main Hero Card -->
     <section class="glass-card">
       <div class="top-bar">
-        <div class="status-pill" id="statusPill">
+        <div id="statusPill" class="status-pill">
           <span class="status-dot"></span>
-          <span id="statusText">初始化中...</span>
+          <span id="statusText">初始化中</span>
         </div>
-
         <div class="top-actions">
-          <button type="button" class="btn-chip" id="pipBtn" title="置顶悬浮窗 / 迷你模式">
-            <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
-            置顶小窗
-          </button>
-          <button type="button" class="btn-chip" id="demoBtn" title="强制演示模式：随时预览实时跳动">演示</button>
-          <button type="button" class="btn-chip" id="settingsBtn">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            设置
-          </button>
+          <button id="soundBtn" class="btn-chip" title="提示音开关">🔇 静音</button>
+          <button id="bossBtn" class="btn-chip" title="老板键 (快捷键 B)">🕶️ 老板键</button>
+          <button id="pipBtn" class="btn-chip" title="打开系统级置顶悬浮小窗">📌 小窗</button>
+          <button id="demoBtn" class="btn-chip" title="加速演示实时跳动">⚡ 演示</button>
+          <button id="settingsBtn" class="btn-chip">⚙️ 设置</button>
         </div>
       </div>
 
-      <div class="hero">
-        <div class="hero-header">
-          <span class="hero-label">今日已赚</span>
-          <span class="rate-text" id="rateText">RM 0.00/h · RM 0.00000/s</span>
-        </div>
-        <div class="money-display">
-          <span class="money-currency" id="currencyLabel">RM</span>
-          <span class="money-amount" id="todayAmount">0.0000</span>
-        </div>
+      <div class="hero-copy">
+        <div id="heroTitle" class="hero-title">早安，打工人！</div>
+        <div id="heroSub" class="hero-sub">每一秒都在稳步进账</div>
       </div>
 
-      <div class="progress-section">
-        <div class="progress-meta">
-          <span>今日工时进度</span>
+      <div class="hero-label">
+        <span>今日已赚 · Today's Earned</span>
+        <span id="rateText" style="font-size:11px; color:var(--text-muted);">-- / 时</span>
+      </div>
+      <div class="hero-amount-row">
+        <span id="currencyLabel" class="currency">RM</span>
+        <span id="todayAmount" class="hero-amount">0.0000</span>
+      </div>
+
+      <!-- Treat Pill -->
+      <div class="treat-row">
+        <div id="treatPill" class="treat-pill" title="点击切换换算物品">
+          <span id="treatText">🧋 约 0.00 杯珍珠奶茶</span>
+        </div>
+        <span class="treat-pill-hint">点击切换 · 含摸鱼收益</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>今日工时进度 (含午休区间)</span>
           <span id="progressText">0.0%</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
+          <div id="progressLunchZone" class="progress-lunch-zone"></div>
+          <div id="progressFill" class="progress-fill"></div>
         </div>
       </div>
 
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-title">本月累计已赚</div>
-          <div class="stat-value" id="monthAmount">RM 0.00</div>
-          <div class="stat-sub" id="monthSub">日薪 RM 0.00 · 已过 0 天</div>
+          <div class="stat-title">本月已赚 / 预计总额</div>
+          <div id="monthAmount" class="stat-value">RM 0.00</div>
+          <div id="monthSub" class="stat-sub">出勤 0 天 · 日薪 0.00</div>
         </div>
         <div class="stat-box">
-          <div class="stat-title" id="countdownTitle">距离 18:00 下班</div>
-          <div class="stat-value" id="countdownValue">--:--:--</div>
-          <div class="stat-sub" id="countdownSub">08:30 - 18:00 (9.5h)</div>
+          <div id="countdownTitle" class="stat-title">距离下班</div>
+          <div id="countdownValue" class="stat-value">--:--:--</div>
+          <div id="countdownSub" class="stat-sub">08:30 - 18:00</div>
         </div>
       </div>
 
-      <!-- Collapsible Settings Panel -->
-      <div class="settings-drawer" id="settingsDrawer">
-        <div class="preset-row">
-          <span class="preset-label">快捷预设：</span>
-          <button type="button" class="preset-btn" data-preset="4k">4k / 8:30-18:00</button>
-          <button type="button" class="preset-btn" data-preset="1k">1k / 8:30-17:30</button>
-        </div>
+      <div id="toastHint" class="toast-hint"></div>
+    </section>
 
-        <div class="settings-grid">
-          <div class="field">
-            <label for="cfgCurrency">货币符号</label>
-            <input id="cfgCurrency" type="text" maxlength="6" />
-          </div>
-          <div class="field">
-            <label for="cfgSalary">月薪</label>
-            <input id="cfgSalary" type="number" min="0" step="100" />
-          </div>
-          <div class="field">
-            <label for="cfgStart">上班时间</label>
-            <input id="cfgStart" type="time" />
-          </div>
-          <div class="field">
-            <label for="cfgEnd">下班时间</label>
-            <input id="cfgEnd" type="time" />
-          </div>
-        </div>
+    <!-- 4-Card Countdown Strip -->
+    <section class="countdown-strip">
+      <div class="cd-card">
+        <div class="cd-label">🏁 距离下班</div>
+        <div id="cdOffWork" class="cd-value">--:--:--</div>
+        <div id="cdOffWorkSub" class="cd-sub">工作日</div>
+      </div>
+      <div class="cd-card">
+        <div id="cdLunchLabel" class="cd-label">🍱 距离午休</div>
+        <div id="cdLunch" class="cd-value">--:--:--</div>
+        <div id="cdLunchSub" class="cd-sub">12:30 - 13:30</div>
+      </div>
+      <div class="cd-card">
+        <div class="cd-label">🛋️ 下个休息日</div>
+        <div id="cdRestDay" class="cd-value">-- 天</div>
+        <div id="cdRestDaySub" class="cd-sub">周六</div>
+      </div>
+      <div class="cd-card">
+        <div class="cd-label">💰 距离发薪日</div>
+        <div id="cdPayday" class="cd-value">-- 天</div>
+        <div id="cdPaydaySub" class="cd-sub">每月 28 号</div>
       </div>
     </section>
 
-    <!-- Interactive Monthly Calendar Card -->
-    <section class="glass-card calendar-card">
-      <div class="cal-header">
-        <div class="cal-title-group">
-          <div class="cal-title" id="calTitle">2026 年 12 月出勤日历</div>
-          <div class="cal-subtitle" id="calSubtitle">本月出勤 N = 23 天 · 日薪 RM 173.91</div>
+    <!-- Paid Break Timer Card -->
+    <section class="glass-card">
+      <div class="break-card-head">
+        <div class="break-title">🐟 带薪摸鱼 / 休息计时器</div>
+        <div class="break-controls">
+          <button id="breakResetCurrentBtn" class="btn-danger-soft">重置本次</button>
+          <button id="breakClearTotalBtn" class="btn-danger-soft">清空累计</button>
         </div>
-        <button type="button" class="reset-cal-btn" id="resetCalBtn">重置本月日历</button>
+      </div>
+      <div class="break-main">
+        <div class="break-live-box">
+          <div id="breakLiveAmount" class="break-amount">RM 0.0000</div>
+          <div id="breakLiveTime" class="break-timer-text">本次时长 00:00:00</div>
+        </div>
+        <button id="breakToggleBtn" class="btn-primary">▶ 开始计时</button>
+      </div>
+      <div class="break-totals">
+        <span id="breakTotalTime">累计摸鱼时长：00:00:00</span>
+        <span id="breakTotalEarned">累计摸鱼收益：RM 0.00</span>
+      </div>
+    </section>
+
+    <!-- Settings Drawer -->
+    <section id="settingsDrawer" class="glass-card settings-drawer">
+      <div class="settings-section-title">💼 薪资与工时设置</div>
+      <div class="presets-row">
+        <span style="font-size:12px;color:var(--text-secondary);">快捷预设：</span>
+        <button class="btn-chip preset-btn" data-preset="default">RM 4000 · 08:30-18:00</button>
+        <button class="btn-chip preset-btn" data-preset="1000">RM 1000 · 08:30-17:30</button>
+        <button class="btn-chip preset-btn" data-preset="6000">RM 6000 · 09:00-18:00</button>
       </div>
 
-      <div class="weekdays-row">
-        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="cfgCurrency">货币符号</label>
+          <input id="cfgCurrency" type="text" maxlength="6" value="RM" />
+        </div>
+        <div class="field">
+          <label for="cfgSalary">月薪 (Monthly Salary)</label>
+          <input id="cfgSalary" type="number" min="0" step="100" value="4000" />
+        </div>
+        <div class="field">
+          <label for="cfgStart">上班时间</label>
+          <input id="cfgStart" type="time" value="08:30" />
+        </div>
+        <div class="field">
+          <label for="cfgEnd">下班时间</label>
+          <input id="cfgEnd" type="time" value="18:00" />
+        </div>
+        <div class="field">
+          <label for="cfgLunchStart">午休开始</label>
+          <input id="cfgLunchStart" type="time" value="12:30" />
+        </div>
+        <div class="field">
+          <label for="cfgLunchEnd">午休结束</label>
+          <input id="cfgLunchEnd" type="time" value="13:30" />
+        </div>
+        <div class="field">
+          <label for="cfgPayday">每月发薪日 (1-31)</label>
+          <input id="cfgPayday" type="number" min="1" max="31" value="28" />
+        </div>
+        <div class="field">
+          <label for="cfgHealthInterval">久坐喝水提醒 (分钟, 0=关闭)</label>
+          <input id="cfgHealthInterval" type="number" min="0" max="180" step="5" value="45" />
+        </div>
       </div>
 
-      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="settings-section-title">🎨 主题色板 (实时预览)</div>
+      <div id="themeGrid" class="theme-grid"></div>
+
+      <div class="opacity-row">
+        <span>卡片透明度</span>
+        <input id="cfgOpacity" type="range" min="65" max="100" value="80" />
+        <span id="cfgOpacityVal">80%</span>
+      </div>
+
+      <div class="settings-section-title">💾 配置备份与恢复</div>
+      <div class="io-row">
+        <button id="exportBtn" class="btn-chip">📤 导出 settings.json</button>
+        <button id="importBtn" class="btn-chip">📥 导入配置</button>
+        <input id="importFile" type="file" accept=".json,application/json" style="display:none;" />
+      </div>
+    </section>
+
+    <!-- Calendar Card -->
+    <section class="glass-card">
+      <div class="cal-header">
+        <div>
+          <div id="calTitle" class="cal-title">2026年12月 出勤日历</div>
+          <div id="calSubtitle" class="cal-subtitle">基准工作日 M=23 · 实际出勤 N=23</div>
+        </div>
+        <button id="resetCalBtn" class="btn-chip">恢复默认</button>
+      </div>
+
+      <div class="weekdays">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div id="calendarGrid" class="cal-grid"></div>
 
       <div class="cal-legend">
         <div class="legend-items">
-          <span class="legend-item"><span class="legend-swatch work"></span>出勤</span>
-          <span class="legend-item"><span class="legend-swatch"></span>休息 / 请假</span>
-          <span class="legend-item"><span class="legend-swatch today"></span>今天</span>
+          <span class="legend-item"><span class="legend-box work"></span>出勤日 (计薪)</span>
+          <span class="legend-item"><span class="legend-box off"></span>休息/请假 (RM 0)</span>
         </div>
-        <span>点击日期切换出勤状态</span>
+        <span>点击日期可切换出勤状态</span>
       </div>
     </section>
-  </main>
+  </div>
 
-  <div class="toast-hint" id="toastHint"></div>
+  <!-- Boss Key Overlay -->
+  <div id="bossOverlay" class="boss-overlay">
+    <div class="boss-topbar">
+      <div class="boss-mode-tabs">
+        <button id="bossTabExcel" class="boss-tab active">📊 Excel/BI 季度财务报表</button>
+        <button id="bossTabTerm" class="boss-tab">💻 生产环境编译终端</button>
+      </div>
+      <button id="bossExitBtn" class="boss-exit-btn">退出伪装 (B / Esc)</button>
+    </div>
+
+    <div id="bossExcel" class="boss-excel active">
+      <div class="excel-kpis">
+        <div class="excel-kpi">
+          <div class="excel-kpi-label">Q4 营业总收入 (MYR)</div>
+          <div class="excel-kpi-val">1,482,910.00</div>
+        </div>
+        <div class="excel-kpi">
+          <div class="excel-kpi-label">运营成本同比</div>
+          <div class="excel-kpi-val" style="color:#059669;">-4.2%</div>
+        </div>
+        <div class="excel-kpi">
+          <div class="excel-kpi-label">毛利率 (Gross Margin)</div>
+          <div class="excel-kpi-val">38.6%</div>
+        </div>
+        <div class="excel-kpi">
+          <div class="excel-kpi-label">应收账款周转天数</div>
+          <div class="excel-kpi-val">31.4 天</div>
+        </div>
+      </div>
+      <table class="excel-table">
+        <thead>
+          <tr>
+            <th>科目编号</th>
+            <th>部门 / 业务线</th>
+            <th>Q3 实际支出</th>
+            <th>Q4 预算核定</th>
+            <th>当前执行率</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>FIN-101</td><td>核心研发与基础设施</td><td>312,400.00</td><td>325,000.00</td><td>86.4%</td><td>正常推进</td></tr>
+          <tr><td>FIN-104</td><td>华南区渠道拓展</td><td>184,200.00</td><td>190,000.00</td><td>91.2%</td><td>已复核</td></tr>
+          <tr><td>FIN-208</td><td>云资源与算力采购</td><td>96,550.00</td><td>110,000.00</td><td>78.9%</td><td>待对账</td></tr>
+          <tr><td>FIN-312</td><td>人力与行政合规</td><td>245,000.00</td><td>245,000.00</td><td>94.0%</td><td>已归档</td></tr>
+          <tr><td>FIN-405</td><td>年度审计与税务筹划</td><td>42,000.00</td><td>45,000.00</td><td>62.0%</td><td>进行中</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="bossTerminal" class="boss-terminal">
+      <div><span class="term-cyan">[prod-builder@ap-southeast-1 ~/core-service]$</span> npm run build:prod -- --parallel</div>
+      <div><span class="term-green">✔</span> Resolving workspace dependencies (418 packages)... done in 1.24s</div>
+      <div><span class="term-green">✔</span> TypeScript typecheck passed with 0 errors.</div>
+      <div><span class="term-cyan">[vite]</span> bundling 1,284 modules for production...</div>
+      <div>dist/assets/index-8f2a9c10.js &nbsp;&nbsp;&nbsp; 142.84 kB │ gzip: 44.12 kB</div>
+      <div>dist/assets/vendor-3c91e04b.js &nbsp;&nbsp; 318.05 kB │ gzip: 98.40 kB</div>
+      <div><span class="term-green">✔</span> Build completed in 4.82s.</div>
+      <div><span class="term-yellow">ℹ</span> Running post-build integrity check &amp; sourcemaps upload...</div>
+      <div><span class="term-green">✔</span> All 42 integration tests passed. Ready for deployment.</div>
+    </div>
+  </div>
 
   <script>
     const CONFIG_KEY = 'salary_calendar_config_v1';
     const CALENDAR_KEY_PREFIX = 'salary_calendar_days_';
+    const BREAK_KEY = 'salary_calendar_break_v1';
 
     const DEFAULT_CONFIG = {
       currency: 'RM',
       monthlySalary: 4000,
       startTime: '08:30',
-      endTime: '18:00'
+      endTime: '18:00',
+      lunchStart: '12:30',
+      lunchEnd: '13:30',
+      payday: 28,
+      healthInterval: 45,
+      theme: 'night-lime',
+      cardOpacity: 80,
+      soundEnabled: false
     };
 
     const PRESETS = {
-      '4k': { currency: 'RM', monthlySalary: 4000, startTime: '08:30', endTime: '18:00' },
-      '1k': { currency: 'RM', monthlySalary: 1000, startTime: '08:30', endTime: '17:30' }
+      default: { currency: 'RM', monthlySalary: 4000, startTime: '08:30', endTime: '18:00' },
+      '1000': { currency: 'RM', monthlySalary: 1000, startTime: '08:30', endTime: '17:30' },
+      '6000': { currency: 'RM', monthlySalary: 6000, startTime: '09:00', endTime: '18:00' }
     };
+
+    const TREATS = [
+      { icon: '🧋', name: '杯珍珠奶茶', price: 13 },
+      { icon: '🍛', name: '份椰浆饭 Nasi Lemak', price: 8 },
+      { icon: '☕', name: '杯冰拿铁', price: 10 },
+      { icon: '🍗', name: '份炸鸡套餐', price: 25 },
+      { icon: '🍲', name: '顿火锅', price: 90 },
+      { icon: '🎮', name: '个 Switch 游戏', price: 240 }
+    ];
+
+    const THEMES = {
+      'night-lime': {
+        name: '石墨绿', dot: '#10b981',
+        vars: {
+          '--bg-page': '#0a0f14', '--card-rgb': '18, 25, 34',
+          '--text-primary': '#f3f7fc', '--text-secondary': '#9aa7bc', '--text-muted': '#657287',
+          '--accent': '#10b981', '--accent-bright': '#34d399',
+          '--accent-bg': 'rgba(16, 185, 129, 0.16)', '--accent-border': 'rgba(16, 185, 129, 0.42)',
+          '--border': 'rgba(255, 255, 255, 0.11)', '--bg-sub': 'rgba(255, 255, 255, 0.048)', '--bg-sub-hover': 'rgba(255, 255, 255, 0.095)'
+        }
+      },
+      'cloud-white': {
+        name: '云白', dot: '#f8fafc',
+        vars: {
+          '--bg-page': '#eef2f6', '--card-rgb': '255, 255, 255',
+          '--text-primary': '#0f172a', '--text-secondary': '#475569', '--text-muted': '#64748b',
+          '--accent': '#059669', '--accent-bright': '#10b981',
+          '--accent-bg': 'rgba(16, 185, 129, 0.14)', '--accent-border': 'rgba(16, 185, 129, 0.42)',
+          '--border': 'rgba(15, 23, 42, 0.12)', '--bg-sub': 'rgba(15, 23, 42, 0.045)', '--bg-sub-hover': 'rgba(15, 23, 42, 0.085)'
+        }
+      },
+      'coffee-gold': {
+        name: '咖啡金', dot: '#d97706',
+        vars: {
+          '--bg-page': '#14100d', '--card-rgb': '31, 24, 19',
+          '--text-primary': '#fef3c7', '--text-secondary': '#d6c3a5', '--text-muted': '#8c7a64',
+          '--accent': '#d97706', '--accent-bright': '#fbbf24',
+          '--accent-bg': 'rgba(245, 158, 11, 0.16)', '--accent-border': 'rgba(245, 158, 11, 0.42)',
+          '--border': 'rgba(255, 240, 210, 0.12)', '--bg-sub': 'rgba(255, 240, 210, 0.05)', '--bg-sub-hover': 'rgba(255, 240, 210, 0.1)'
+        }
+      },
+      'morandi': {
+        name: '莫兰迪', dot: '#8b9d83',
+        vars: {
+          '--bg-page': '#16181d', '--card-rgb': '34, 37, 44',
+          '--text-primary': '#e8eae6', '--text-secondary': '#a9b0a6', '--text-muted': '#727870',
+          '--accent': '#8b9d83', '--accent-bright': '#a7baa0',
+          '--accent-bg': 'rgba(139, 157, 131, 0.18)', '--accent-border': 'rgba(139, 157, 131, 0.45)',
+          '--border': 'rgba(255, 255, 255, 0.10)', '--bg-sub': 'rgba(255, 255, 255, 0.045)', '--bg-sub-hover': 'rgba(255, 255, 255, 0.09)'
+        }
+      },
+      'klein-blue': {
+        name: '克莱因蓝', dot: '#2563eb',
+        vars: {
+          '--bg-page': '#070d1f', '--card-rgb': '14, 24, 52',
+          '--text-primary': '#eff6ff', '--text-secondary': '#93c5fd', '--text-muted': '#6085b8',
+          '--accent': '#2563eb', '--accent-bright': '#60a5fa',
+          '--accent-bg': 'rgba(37, 99, 235, 0.22)', '--accent-border': 'rgba(96, 165, 250, 0.45)',
+          '--border': 'rgba(147, 197, 253, 0.15)', '--bg-sub': 'rgba(147, 197, 253, 0.06)', '--bg-sub-hover': 'rgba(147, 197, 253, 0.12)'
+        }
+      },
+      'night-red': {
+        name: '暗夜红', dot: '#e11d48',
+        vars: {
+          '--bg-page': '#14090d', '--card-rgb': '34, 15, 22',
+          '--text-primary': '#fff1f2', '--text-secondary': '#fda4af', '--text-muted': '#9f5865',
+          '--accent': '#e11d48', '--accent-bright': '#fb7185',
+          '--accent-bg': 'rgba(225, 29, 72, 0.18)', '--accent-border': 'rgba(251, 113, 133, 0.45)',
+          '--border': 'rgba(255, 220, 225, 0.12)', '--bg-sub': 'rgba(255, 220, 225, 0.05)', '--bg-sub-hover': 'rgba(255, 220, 225, 0.1)'
+        }
+      },
+      'cyber-violet': {
+        name: '赛博紫', dot: '#8b5cf6',
+        vars: {
+          '--bg-page': '#0e0a1a', '--card-rgb': '26, 19, 44',
+          '--text-primary': '#f5f3ff', '--text-secondary': '#c4b5fd', '--text-muted': '#7c6fa8',
+          '--accent': '#8b5cf6', '--accent-bright': '#a78bfa',
+          '--accent-bg': 'rgba(139, 92, 246, 0.20)', '--accent-border': 'rgba(167, 139, 250, 0.45)',
+          '--border': 'rgba(196, 181, 253, 0.14)', '--bg-sub': 'rgba(196, 181, 253, 0.055)', '--bg-sub-hover': 'rgba(196, 181, 253, 0.11)'
+        }
+      },
+      'ocean-teal': {
+        name: '深海青', dot: '#06b6d4',
+        vars: {
+          '--bg-page': '#071418', '--card-rgb': '14, 34, 40',
+          '--text-primary': '#ecfeff', '--text-secondary': '#a5f3fc', '--text-muted': '#5b8f99',
+          '--accent': '#06b6d4', '--accent-bright': '#22d3ee',
+          '--accent-bg': 'rgba(6, 182, 212, 0.18)', '--accent-border': 'rgba(34, 211, 238, 0.45)',
+          '--border': 'rgba(165, 243, 252, 0.14)', '--bg-sub': 'rgba(165, 243, 252, 0.05)', '--bg-sub-hover': 'rgba(165, 243, 252, 0.1)'
+        }
+      }
+    };
+
+    const NORMAL_FAVICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2310b981'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>$</text></svg>";
+    const EXCEL_FAVICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23166534'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>X</text></svg>";
+    const TERM_FAVICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%230d1117'/><text x='32' y='44' font-size='28' text-anchor='middle' fill='%233fb950' font-family='monospace' font-weight='bold'>&gt;_</text></svg>";
 
     function loadConfig() {
       try {
         const raw = localStorage.getItem(CONFIG_KEY);
-        return raw ? { ...DEFAULT_CONFIG, ...JSON.parse(raw) } : { ...DEFAULT_CONFIG };
+        if (!raw) return { ...DEFAULT_CONFIG };
+        return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
       } catch {
         return { ...DEFAULT_CONFIG };
       }
@@ -789,7 +1254,7 @@
       const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
       const map = {};
       for (let d = 1; d <= daysInMonth; d++) {
-        const dow = new Date(year, monthIndex, d).getDay(); // 0=Sun, 6=Sat
+        const dow = new Date(year, monthIndex, d).getDay();
         map[d] = dow >= 1 && dow <= 5;
       }
       return map;
@@ -802,15 +1267,31 @@
         const raw = localStorage.getItem(key);
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
-        return { ...defaults, ...parsed };
+        for (const d of Object.keys(defaults)) {
+          if (typeof parsed[d] === 'boolean') defaults[d] = parsed[d];
+        }
+        return defaults;
       } catch {
         return defaults;
       }
     }
 
     function saveMonthDays(year, monthIndex, map) {
-      const key = CALENDAR_KEY_PREFIX + getMonthKey(year, monthIndex);
-      localStorage.setItem(key, JSON.stringify(map));
+      localStorage.setItem(CALENDAR_KEY_PREFIX + getMonthKey(year, monthIndex), JSON.stringify(map));
+    }
+
+    function loadBreakState() {
+      try {
+        const raw = localStorage.getItem(BREAK_KEY);
+        if (!raw) return { running: false, startMs: 0, totalMs: 0, totalEarned: 0 };
+        return { running: false, startMs: 0, totalMs: 0, totalEarned: 0, ...JSON.parse(raw) };
+      } catch {
+        return { running: false, startMs: 0, totalMs: 0, totalEarned: 0 };
+      }
+    }
+
+    function saveBreakState() {
+      localStorage.setItem(BREAK_KEY, JSON.stringify(breakState));
     }
 
     let config = loadConfig();
@@ -818,39 +1299,81 @@
     let activeYear = initialNow.getFullYear();
     let activeMonth = initialNow.getMonth();
     let monthDays = loadMonthDays(activeYear, activeMonth);
+    let breakState = loadBreakState();
 
     let demoMode = false;
     let demoStartMs = 0;
     let demoBaseEarned = 0;
+    let treatIndex = 0;
+
+    let bossActive = false;
+    let bossMode = 'excel'; // 'excel' | 'term'
 
     let pipWindow = null;
     let pipRefs = null;
+    let pipActiveTab = 'salary'; // 'salary' | 'break'
     let toastTimer = null;
 
-    const isMiniWindow = new URLSearchParams(window.location.search).get('mini') === '1';
-    if (isMiniWindow) {
-      document.body.classList.add('mini-mode');
-    }
+    // Health reminder state
+    let lastHealthResetMs = Date.now();
+    let healthSnoozeUntilMs = 0;
+    let healthBannerShown = false;
 
-    // DOM references
+    // Two-step confirm timers
+    let confirmResetCurrentUntil = 0;
+    let confirmClearTotalUntil = 0;
+
+    // DOM refs
+    const dynamicFavicon = document.getElementById('dynamicFavicon');
+    const healthBanner = document.getElementById('healthBanner');
+    const healthResetBtn = document.getElementById('healthResetBtn');
+    const healthSnoozeBtn = document.getElementById('healthSnoozeBtn');
+
     const statusPill = document.getElementById('statusPill');
     const statusText = document.getElementById('statusText');
+    const soundBtn = document.getElementById('soundBtn');
+    const bossBtn = document.getElementById('bossBtn');
     const pipBtn = document.getElementById('pipBtn');
     const demoBtn = document.getElementById('demoBtn');
     const settingsBtn = document.getElementById('settingsBtn');
     const settingsDrawer = document.getElementById('settingsDrawer');
     const toastHint = document.getElementById('toastHint');
 
+    const heroTitleEl = document.getElementById('heroTitle');
+    const heroSubEl = document.getElementById('heroSub');
     const currencyLabel = document.getElementById('currencyLabel');
     const todayAmountEl = document.getElementById('todayAmount');
     const rateTextEl = document.getElementById('rateText');
+    const treatPill = document.getElementById('treatPill');
+    const treatTextEl = document.getElementById('treatText');
+
     const progressTextEl = document.getElementById('progressText');
     const progressFillEl = document.getElementById('progressFill');
+    const progressLunchZone = document.getElementById('progressLunchZone');
+
     const monthAmountEl = document.getElementById('monthAmount');
     const monthSubEl = document.getElementById('monthSub');
     const countdownTitleEl = document.getElementById('countdownTitle');
     const countdownValueEl = document.getElementById('countdownValue');
     const countdownSubEl = document.getElementById('countdownSub');
+
+    const cdOffWorkEl = document.getElementById('cdOffWork');
+    const cdOffWorkSubEl = document.getElementById('cdOffWorkSub');
+    const cdLunchLabelEl = document.getElementById('cdLunchLabel');
+    const cdLunchEl = document.getElementById('cdLunch');
+    const cdLunchSubEl = document.getElementById('cdLunchSub');
+    const cdRestDayEl = document.getElementById('cdRestDay');
+    const cdRestDaySubEl = document.getElementById('cdRestDaySub');
+    const cdPaydayEl = document.getElementById('cdPayday');
+    const cdPaydaySubEl = document.getElementById('cdPaydaySub');
+
+    const breakLiveAmountEl = document.getElementById('breakLiveAmount');
+    const breakLiveTimeEl = document.getElementById('breakLiveTime');
+    const breakToggleBtn = document.getElementById('breakToggleBtn');
+    const breakResetCurrentBtn = document.getElementById('breakResetCurrentBtn');
+    const breakClearTotalBtn = document.getElementById('breakClearTotalBtn');
+    const breakTotalTimeEl = document.getElementById('breakTotalTime');
+    const breakTotalEarnedEl = document.getElementById('breakTotalEarned');
 
     const calTitleEl = document.getElementById('calTitle');
     const calSubtitleEl = document.getElementById('calSubtitle');
@@ -861,21 +1384,98 @@
     const cfgSalary = document.getElementById('cfgSalary');
     const cfgStart = document.getElementById('cfgStart');
     const cfgEnd = document.getElementById('cfgEnd');
+    const cfgLunchStart = document.getElementById('cfgLunchStart');
+    const cfgLunchEnd = document.getElementById('cfgLunchEnd');
+    const cfgPayday = document.getElementById('cfgPayday');
+    const cfgHealthInterval = document.getElementById('cfgHealthInterval');
+    const cfgOpacity = document.getElementById('cfgOpacity');
+    const cfgOpacityVal = document.getElementById('cfgOpacityVal');
+    const themeGrid = document.getElementById('themeGrid');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+
+    const bossOverlay = document.getElementById('bossOverlay');
+    const bossTabExcel = document.getElementById('bossTabExcel');
+    const bossTabTerm = document.getElementById('bossTabTerm');
+    const bossExitBtn = document.getElementById('bossExitBtn');
+    const bossExcel = document.getElementById('bossExcel');
+    const bossTerminal = document.getElementById('bossTerminal');
+
+    // Web Audio API gentle chime (no external files)
+    let audioCtx = null;
+    function playChime() {
+      if (!config.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.36);
+        });
+      } catch { /* ignore audio errors */ }
+    }
 
     function parseTimeToMinutes(timeStr) {
-      const [h, m] = (timeStr || '00:00').split(':').map(Number);
+      const [h, m] = String(timeStr || '00:00').split(':').map(Number);
       return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
     }
 
-    function formatDuration(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
+    function formatDuration(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
     }
 
-    function countStandardWeekdays(year, monthIndex) {
+    function showToast(msg) {
+      toastHint.textContent = msg;
+      toastHint.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastHint.classList.remove('show'), 3600);
+    }
+
+    function applyTheme(themeId, opacityPct) {
+      const theme = THEMES[themeId] || THEMES['night-lime'];
+      const root = document.documentElement;
+      for (const [k, v] of Object.entries(theme.vars)) {
+        root.style.setProperty(k, v);
+      }
+      const alpha = Math.min(100, Math.max(65, Number(opacityPct) || 80)) / 100;
+      root.style.setProperty('--card-alpha', alpha.toFixed(2));
+      document.querySelectorAll('.theme-swatch').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === themeId);
+      });
+    }
+
+    function renderThemeSwatches() {
+      themeGrid.innerHTML = '';
+      for (const [id, t] of Object.entries(THEMES)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-swatch' + (config.theme === id ? ' active' : '');
+        btn.dataset.theme = id;
+        btn.innerHTML = `<span class="swatch-dot" style="background:${t.dot}"></span><span>${t.name}</span>`;
+        btn.addEventListener('click', () => {
+          config.theme = id;
+          saveConfig(config);
+          applyTheme(config.theme, config.cardOpacity);
+        });
+        themeGrid.appendChild(btn);
+      }
+    }
+
+    function getBaselineWorkdaysCount(year, monthIndex) {
       const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
       let count = 0;
       for (let d = 1; d <= daysInMonth; d++) {
@@ -885,408 +1485,694 @@
       return count;
     }
 
-    function getWorkMetrics(now) {
+    function getDynamicHeroCopy(now, isWorkingDay, startMin, endMin, lunchStartMin, lunchEndMin) {
+      const dow = now.getDay();
+      const mins = now.getHours() * 60 + now.getMinutes();
+
+      if (!isWorkingDay) {
+        return { title: '🌿 休息日模式 · 好好充电', sub: '今天不打卡，安心享受生活吧' };
+      }
+      if (mins < startMin) {
+        if (dow === 1) return { title: '☕ 周一打气 · 准备发车', sub: '新的一周，稳稳接住每一分进账' };
+        return { title: '🌅 班前准备 · 即将开赚', sub: '喝杯水，准备开启今日薪资流水' };
+      }
+      if (mins >= endMin) {
+        if (dow === 5) return { title: '🎉 TGIF！周五下班啦', sub: '本周任务圆满收工，周末愉快！' };
+        return { title: '🌙 今日已下班 · 辛苦了', sub: '今日薪资已全额入袋，早点休息' };
+      }
+      if (mins >= lunchStartMin && mins < lunchEndMin) {
+        return { title: '🍱 午休充电中', sub: '吃顿好的，下午继续稳步进账' };
+      }
+      if (endMin - mins <= 30) {
+        return { title: '🚀 最后 30 分钟冲刺！', sub: '胜利就在眼前，收拾心情准备下班' };
+      }
+      if (mins >= 14 * 60 && mins < 16 * 60) {
+        return { title: '😪 下午犯困期 · 提提神', sub: '虽然有点困，但秒薪一分也没少' };
+      }
+      if (dow === 5) return { title: '✨ 周五 TGIF · 快乐倒计时', sub: '熬过今天就是周末，继续冲！' };
+      if (dow === 1) return { title: '💪 周一加油 · 稳步进账中', sub: '专注当下，每一秒都在变成真金白银' };
+      return { title: '💼 搬砖进行时 · 实时进账', sub: '每一秒都在稳步积累财富' };
+    }
+
+    function computeMetrics(now) {
+      const year = now.getFullYear();
+      const monthIndex = now.getMonth();
+      const todayDate = now.getDate();
+
+      if (year !== activeYear || monthIndex !== activeMonth) {
+        activeYear = year;
+        activeMonth = monthIndex;
+        monthDays = loadMonthDays(activeYear, activeMonth);
+        renderCalendar();
+      }
+
+      const baselineDays = Math.max(1, getBaselineWorkdaysCount(year, monthIndex));
+      const dailySalary = (Number(config.monthlySalary) || 0) / baselineDays;
+
       const startMin = parseTimeToMinutes(config.startTime);
       let endMin = parseTimeToMinutes(config.endTime);
       if (endMin <= startMin) endMin = startMin + 60;
 
-      const totalWorkMinutes = endMin - startMin;
-      const dailyHours = totalWorkMinutes / 60;
-      const totalWorkSeconds = totalWorkMinutes * 60;
+      const lunchStartMin = parseTimeToMinutes(config.lunchStart);
+      const lunchEndMin = parseTimeToMinutes(config.lunchEnd);
 
-      const standardWeekdaysM = countStandardWeekdays(activeYear, activeMonth);
-      const attendedDaysN = Object.values(monthDays).filter(Boolean).length;
-      const dailySalary = standardWeekdaysM > 0 ? config.monthlySalary / standardWeekdaysM : 0;
-      const estimatedMonthTotal = attendedDaysN * dailySalary;
-      const hourlyRate = dailyHours > 0 ? dailySalary / dailyHours : 0;
-      const perSecondRate = totalWorkSeconds > 0 ? dailySalary / totalWorkSeconds : 0;
+      const workDurationSec = (endMin - startMin) * 60;
+      const ratePerSecond = dailySalary / workDurationSec;
+      const ratePerHour = ratePerSecond * 3600;
 
-      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-      const startMs = startOfDay.getTime() + startMin * 60 * 1000;
-      const endMs = startOfDay.getTime() + endMin * 60 * 1000;
+      const isTodayWorking = Boolean(monthDays[todayDate]);
+      const nowSecOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+      const startSec = startMin * 60;
+      const endSec = endMin * 60;
+
+      let todayEarned = 0;
+      let progressPct = 0;
+      let statusType = 'rest';
+      let statusLabel = '今日休息 (RM 0)';
+      let countdownTitle = '距离下班';
+      let countdownText = '休息中';
+
+      if (demoMode) {
+        const elapsedDemoSec = (Date.now() - demoStartMs) / 1000;
+        const speedMultiplier = 360;
+        todayEarned = Math.min(dailySalary, demoBaseEarned + elapsedDemoSec * speedMultiplier * ratePerSecond);
+        progressPct = dailySalary > 0 ? Math.min(100, (todayEarned / dailySalary) * 100) : 0;
+        statusType = 'demo';
+        statusLabel = '演示模式 (360x)';
+        countdownTitle = '演示进度';
+        countdownText = `${progressPct.toFixed(1)}%`;
+      } else if (!isTodayWorking) {
+        todayEarned = 0;
+        progressPct = 0;
+        statusType = 'rest';
+        statusLabel = '今日未排班';
+        countdownTitle = '今日状态';
+        countdownText = '休息日';
+      } else if (nowSecOfDay < startSec) {
+        todayEarned = 0;
+        progressPct = 0;
+        statusType = 'pending';
+        statusLabel = '等待上班';
+        countdownTitle = '距离上班';
+        countdownText = formatDuration(startSec - nowSecOfDay);
+      } else if (nowSecOfDay >= endSec) {
+        todayEarned = dailySalary;
+        progressPct = 100;
+        statusType = 'done';
+        statusLabel = '今日已下班';
+        countdownTitle = '距离下班';
+        countdownText = '已下班';
+      } else {
+        const elapsed = nowSecOfDay - startSec;
+        todayEarned = elapsed * ratePerSecond;
+        progressPct = Math.min(100, Math.max(0, (elapsed / workDurationSec) * 100));
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        if (nowMin >= lunchStartMin && nowMin < lunchEndMin) {
+          statusType = 'lunch';
+          statusLabel = '午休充电中';
+        } else {
+          statusType = 'working';
+          statusLabel = '正在搬砖进账';
+        }
+        countdownTitle = '距离下班';
+        countdownText = formatDuration(endSec - nowSecOfDay);
+      }
+
+      let attendedTotalDays = 0;
+      let earnedBeforeToday = 0;
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (monthDays[d]) {
+          attendedTotalDays++;
+          if (d < todayDate) earnedBeforeToday += dailySalary;
+        }
+      }
+
+      const monthEarnedSoFar = earnedBeforeToday + (demoMode ? todayEarned : (isTodayWorking ? todayEarned : 0));
+      const monthProjectedTotal = attendedTotalDays * dailySalary;
 
       return {
-        dailyHours,
-        standardWeekdaysM,
-        attendedDaysN,
-        dailySalary,
-        estimatedMonthTotal,
-        hourlyRate,
-        perSecondRate,
-        startMs,
-        endMs,
-        totalWorkMs: endMs - startMs
+        baselineDays, attendedTotalDays, dailySalary, ratePerHour, ratePerSecond,
+        todayEarned, progressPct, statusType, statusLabel,
+        countdownTitle, countdownText, monthEarnedSoFar, monthProjectedTotal,
+        isTodayWorking, startMin, endMin, lunchStartMin, lunchEndMin, nowSecOfDay, startSec, endSec
       };
     }
 
-    function computeTodayRealState(now, metrics) {
-      const todayNum = now.getDate();
-      const isTodayWorkday = Boolean(monthDays[todayNum]);
-      const nowMs = now.getTime();
-
-      let todayEarned = 0;
-      let progress = 0;
-      let mode = 'off'; // 'rest' | 'before' | 'working' | 'after'
-
-      if (!isTodayWorkday) {
-        mode = 'rest';
-      } else if (nowMs < metrics.startMs) {
-        mode = 'before';
-      } else if (nowMs < metrics.endMs) {
-        mode = 'working';
-        progress = (nowMs - metrics.startMs) / metrics.totalWorkMs;
-        todayEarned = progress * metrics.dailySalary;
+    function updateCountdownStrip(now, m) {
+      // 1. Off work
+      if (!m.isTodayWorking) {
+        cdOffWorkEl.textContent = '休息日';
+        cdOffWorkSubEl.textContent = '今日不打卡';
+      } else if (m.nowSecOfDay < m.startSec) {
+        cdOffWorkEl.textContent = formatDuration(m.endSec - m.nowSecOfDay);
+        cdOffWorkSubEl.textContent = `${config.endTime} 下班`;
+      } else if (m.nowSecOfDay >= m.endSec) {
+        cdOffWorkEl.textContent = '已下班';
+        cdOffWorkSubEl.textContent = '明日再战';
       } else {
-        mode = 'after';
-        progress = 1;
-        todayEarned = metrics.dailySalary;
+        cdOffWorkEl.textContent = formatDuration(m.endSec - m.nowSecOfDay);
+        cdOffWorkSubEl.textContent = `${config.endTime} 下班`;
       }
 
-      return { isTodayWorkday, todayEarned, progress, mode };
+      // 2. Lunch
+      const lunchStartSec = m.lunchStartMin * 60;
+      const lunchEndSec = m.lunchEndMin * 60;
+      cdLunchSubEl.textContent = `${config.lunchStart} - ${config.lunchEnd}`;
+      if (!m.isTodayWorking || m.nowSecOfDay >= m.endSec) {
+        cdLunchLabelEl.textContent = '🍱 午休时段';
+        cdLunchEl.textContent = '--:--:--';
+      } else if (m.nowSecOfDay < lunchStartSec) {
+        cdLunchLabelEl.textContent = '🍱 距离午休';
+        cdLunchEl.textContent = formatDuration(lunchStartSec - m.nowSecOfDay);
+      } else if (m.nowSecOfDay < lunchEndSec) {
+        cdLunchLabelEl.textContent = '🍱 午休剩余';
+        cdLunchEl.textContent = formatDuration(lunchEndSec - m.nowSecOfDay);
+      } else {
+        cdLunchLabelEl.textContent = '🍱 午休已结束';
+        cdLunchEl.textContent = '00:00:00';
+      }
+
+      // 3. Next Rest Day (from calendar)
+      let restDaysAway = 0;
+      let restDayLabel = '明天';
+      const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      for (let offset = 1; offset <= 31; offset++) {
+        const probe = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+        let isWork = false;
+        if (probe.getMonth() === now.getMonth()) {
+          isWork = Boolean(monthDays[probe.getDate()]);
+        } else {
+          const dow = probe.getDay();
+          isWork = dow >= 1 && dow <= 5;
+        }
+        if (!isWork) {
+          restDaysAway = offset;
+          restDayLabel = weekNames[probe.getDay()];
+          break;
+        }
+      }
+      cdRestDayEl.textContent = restDaysAway === 0 ? '就是今天' : `${restDaysAway} 天`;
+      cdRestDaySubEl.textContent = restDayLabel;
+
+      // 4. Payday
+      const targetDay = Math.min(31, Math.max(1, Number(config.payday) || 28));
+      const todayD = now.getDate();
+      let paydayDate = new Date(now.getFullYear(), now.getMonth(), Math.min(targetDay, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()));
+      if (todayD > paydayDate.getDate()) {
+        const nextM = now.getMonth() + 1;
+        const nextY = now.getFullYear();
+        const maxD = new Date(nextY, nextM + 1, 0).getDate();
+        paydayDate = new Date(nextY, nextM, Math.min(targetDay, maxD));
+      }
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((paydayDate - todayMidnight) / 86400000);
+      cdPaydayEl.textContent = diffDays === 0 ? '就是今天!' : `${diffDays} 天`;
+      cdPaydaySubEl.textContent = `每月 ${targetDay} 号`;
     }
 
-    function renderCalendar(now) {
-      const todayDate = now.getDate();
-      const isSameMonth = now.getFullYear() === activeYear && now.getMonth() === activeMonth;
+    function updateBreakTimerUI(ratePerSecond) {
+      let currentMs = 0;
+      let currentEarned = 0;
+      if (breakState.running && breakState.startMs > 0) {
+        currentMs = Math.max(0, Date.now() - breakState.startMs);
+        currentEarned = (currentMs / 1000) * ratePerSecond;
+      }
+      const cur = config.currency || 'RM';
+      breakLiveAmountEl.textContent = `${cur} ${currentEarned.toFixed(4)}`;
+      breakLiveTimeEl.textContent = `本次时长 ${formatDuration(currentMs / 1000)}`;
+
+      const totalMs = breakState.totalMs + currentMs;
+      const totalEarned = breakState.totalEarned + currentEarned;
+      breakTotalTimeEl.textContent = `累计摸鱼时长：${formatDuration(totalMs / 1000)}`;
+      breakTotalEarnedEl.textContent = `累计摸鱼收益：${cur} ${totalEarned.toFixed(2)}`;
+
+      breakToggleBtn.textContent = breakState.running ? '⏸ 停止并累计' : '▶ 开始计时';
+      breakToggleBtn.classList.toggle('running', breakState.running);
+
+      return { currentMs, currentEarned, totalMs, totalEarned };
+    }
+
+    function checkHealthReminder(m) {
+      const intervalMin = Number(config.healthInterval) || 0;
+      if (intervalMin <= 0 || !m.isTodayWorking || m.statusType !== 'working') return;
+      const nowMs = Date.now();
+      if (nowMs < healthSnoozeUntilMs) return;
+      if (!healthBannerShown && nowMs - lastHealthResetMs >= intervalMin * 60 * 1000) {
+        healthBannerShown = true;
+        healthBanner.classList.add('show');
+        playChime();
+      }
+    }
+
+    function updateUI() {
+      const now = new Date();
+      const m = computeMetrics(now);
+      const cur = config.currency || 'RM';
+
+      // Status pill
+      statusPill.className = `status-pill ${m.statusType}`;
+      statusText.textContent = m.statusLabel;
+
+      // Hero Copy
+      const copy = getDynamicHeroCopy(now, m.isTodayWorking, m.startMin, m.endMin, m.lunchStartMin, m.lunchEndMin);
+      heroTitleEl.textContent = copy.title;
+      heroSubEl.textContent = copy.sub;
+
+      // Amounts
+      currencyLabel.textContent = cur;
+      todayAmountEl.textContent = m.todayEarned.toFixed(4);
+      rateTextEl.textContent = `${cur} ${m.ratePerHour.toFixed(2)} / 时`;
+
+      // Break timer
+      const brk = updateBreakTimerUI(m.ratePerSecond);
+
+      // Treat Pill (todayEarned + total break earned)
+      const treat = TREATS[treatIndex % TREATS.length];
+      const combined = m.todayEarned + brk.totalEarned;
+      const count = treat.price > 0 ? (combined / treat.price) : 0;
+      treatTextEl.textContent = `${treat.icon} 约 ${count.toFixed(2)} ${treat.name} (${cur} ${treat.price})`;
+
+      // Progress bar + lunch zone
+      progressTextEl.textContent = `${m.progressPct.toFixed(1)}%`;
+      progressFillEl.style.width = `${m.progressPct.toFixed(2)}%`;
+      const totalMin = m.endMin - m.startMin;
+      const lStartPct = Math.max(0, Math.min(100, ((m.lunchStartMin - m.startMin) / totalMin) * 100));
+      const lEndPct = Math.max(lStartPct, Math.min(100, ((m.lunchEndMin - m.startMin) / totalMin) * 100));
+      progressLunchZone.style.left = `${lStartPct}%`;
+      progressLunchZone.style.width = `${lEndPct - lStartPct}%`;
+
+      // Stats
+      monthAmountEl.textContent = `${cur} ${m.monthEarnedSoFar.toFixed(2)} / ${m.monthProjectedTotal.toFixed(0)}`;
+      monthSubEl.textContent = `出勤 ${m.attendedTotalDays}/${m.baselineDays} 天 · 日薪 ${cur} ${m.dailySalary.toFixed(2)}`;
+      countdownTitleEl.textContent = m.countdownTitle;
+      countdownValueEl.textContent = m.countdownText;
+      countdownSubEl.textContent = `${config.startTime} - ${config.endTime}`;
+
+      calSubtitleEl.textContent = `基准工作日 M=${m.baselineDays} · 实际出勤 N=${m.attendedTotalDays}`;
+
+      updateCountdownStrip(now, m);
+      checkHealthReminder(m);
+
+      // Browser tab title (unless Boss Key active)
+      if (!bossActive) {
+        document.title = `${cur} ${m.todayEarned.toFixed(2)} | 实时日历工资`;
+      }
+
+      // Sync PiP
+      if (pipWindow && !pipWindow.closed && pipRefs) {
+        pipRefs.amount.textContent = `${cur} ${m.todayEarned.toFixed(4)}`;
+        pipRefs.status.textContent = m.statusLabel;
+        pipRefs.countdown.textContent = `${m.countdownTitle}: ${m.countdownText}`;
+        pipRefs.progress.style.width = `${m.progressPct.toFixed(1)}%`;
+        pipRefs.breakAmount.textContent = `${cur} ${brk.currentEarned.toFixed(4)}`;
+        pipRefs.breakTime.textContent = `本次 ${formatDuration(brk.currentMs / 1000)} · 累计 ${cur} ${brk.totalEarned.toFixed(2)}`;
+        pipRefs.breakBtn.textContent = breakState.running ? '⏸ 停止并累计' : '▶ 开始摸鱼计时';
+      }
+    }
+
+    function renderCalendar() {
+      const firstDayDow = new Date(activeYear, activeMonth, 1).getDay();
       const daysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
+      const now = new Date();
+      const isCurrentMonth = now.getFullYear() === activeYear && now.getMonth() === activeMonth;
 
-      // Convert JS getDay() (0=Sun..6=Sat) to Monday-first offset (0=Mon..6=Sun)
-      const firstDow = new Date(activeYear, activeMonth, 1).getDay();
-      const leadingBlanks = (firstDow + 6) % 7;
-
-      calTitleEl.textContent = `${activeYear} 年 ${activeMonth + 1} 月出勤日历`;
-
-      const metrics = getWorkMetrics(now);
-      const curr = config.currency || 'RM';
-      calSubtitleEl.textContent = `本月标准工作日 ${metrics.standardWeekdaysM} 天 · 实际出勤 ${metrics.attendedDaysN} 天 · 日薪 ${curr} ${metrics.dailySalary.toFixed(2)} · 本月预计 ${curr} ${metrics.estimatedMonthTotal.toFixed(2)}`;
-
+      calTitleEl.textContent = `${activeYear}年${activeMonth + 1}月 出勤日历`;
       calendarGrid.innerHTML = '';
 
-      for (let i = 0; i < leadingBlanks; i++) {
-        const blank = document.createElement('div');
-        blank.className = 'day-cell empty';
-        calendarGrid.appendChild(blank);
+      for (let i = 0; i < firstDayDow; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day-cell empty';
+        calendarGrid.appendChild(empty);
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const isWork = Boolean(monthDays[d]);
-        const isToday = isSameMonth && d === todayDate;
-
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'day-cell' + (isWork ? ' workday' : '') + (isToday ? ' today' : '');
-        cell.title = `${activeMonth + 1}月${d}日：${isWork ? '出勤（点击取消）' : '休息/未出勤（点击设为出勤）'}`;
-
-        const numSpan = document.createElement('span');
-        numSpan.className = 'day-num';
-        numSpan.textContent = d;
-
-        const tagSpan = document.createElement('span');
-        tagSpan.className = 'day-tag';
-        tagSpan.textContent = isWork ? '班' : '休';
-
-        cell.appendChild(numSpan);
-        cell.appendChild(tagSpan);
-
+        const isWorking = Boolean(monthDays[d]);
+        const isToday = isCurrentMonth && now.getDate() === d;
+        cell.className = `day-cell${isWorking ? ' working' : ''}${isToday ? ' today' : ''}`;
+        cell.innerHTML = `<span>${d}</span><span class="day-dot"></span>`;
+        cell.title = isWorking ? '点击取消出勤（请假/公假）' : '点击设为出勤日';
         cell.addEventListener('click', () => {
           monthDays[d] = !monthDays[d];
           saveMonthDays(activeYear, activeMonth, monthDays);
-          renderCalendar(new Date());
-          renderTicker();
+          renderCalendar();
+          updateUI();
         });
-
         calendarGrid.appendChild(cell);
       }
     }
 
-    function renderTicker() {
-      const now = new Date();
-      // Handle midnight month rollover automatically
-      if (now.getFullYear() !== activeYear || now.getMonth() !== activeMonth) {
-        activeYear = now.getFullYear();
-        activeMonth = now.getMonth();
-        monthDays = loadMonthDays(activeYear, activeMonth);
-        renderCalendar(now);
-      }
-
-      const metrics = getWorkMetrics(now);
-      const real = computeTodayRealState(now, metrics);
-      const curr = config.currency || 'RM';
-
-      let displayEarned = real.todayEarned;
-      let displayProgress = real.progress;
-
-      if (demoMode) {
-        const elapsedSec = (Date.now() - demoStartMs) / 1000;
-        displayEarned = demoBaseEarned + elapsedSec * metrics.perSecondRate;
-        displayProgress = metrics.dailySalary > 0 ? Math.min(1, displayEarned / metrics.dailySalary) : 0;
-        statusPill.className = 'status-pill demo';
-        statusText.textContent = '演示模式（实时模拟跳动中）';
-      } else if (real.mode === 'rest') {
-        statusPill.className = 'status-pill rest';
-        statusText.textContent = '今日休息 / 未出勤';
-      } else if (real.mode === 'working') {
-        statusPill.className = 'status-pill working';
-        statusText.textContent = '努力搬砖中';
-      } else if (real.mode === 'before') {
-        statusPill.className = 'status-pill';
-        statusText.textContent = '未到上班时间';
-      } else {
-        statusPill.className = 'status-pill';
-        statusText.textContent = '非工作时间（已锁定今日收益）';
-      }
-
-      currencyLabel.textContent = curr;
-      todayAmountEl.textContent = displayEarned.toFixed(4);
-      rateTextEl.textContent = `${curr} ${metrics.hourlyRate.toFixed(2)}/h · ${curr} ${metrics.perSecondRate.toFixed(5)}/s`;
-
-      const pct = (displayProgress * 100).toFixed(1);
-      progressTextEl.textContent = `${pct}%`;
-      progressFillEl.style.width = `${pct}%`;
-
-      // Past attended days in current month before today
-      const todayNum = now.getDate();
-      let pastAttendedDays = 0;
-      for (let d = 1; d < todayNum; d++) {
-        if (monthDays[d]) pastAttendedDays++;
-      }
-
-      const monthEarned = pastAttendedDays * metrics.dailySalary + displayEarned;
-      monthAmountEl.textContent = `${curr} ${monthEarned.toFixed(2)}`;
-      monthSubEl.textContent = `日薪 ${curr} ${metrics.dailySalary.toFixed(2)} · 此前已出勤 ${pastAttendedDays} 天`;
-
-      countdownSubEl.textContent = `${config.startTime} - ${config.endTime} (${metrics.dailyHours.toFixed(1)}h)`;
-
-      if (!real.isTodayWorkday) {
-        countdownTitleEl.textContent = '今日排班状态';
-        countdownValueEl.textContent = '休息日';
-      } else if (now.getTime() < metrics.startMs) {
-        countdownTitleEl.textContent = `距离 ${config.startTime} 上班`;
-        countdownValueEl.textContent = formatDuration(metrics.startMs - now.getTime());
-      } else if (now.getTime() < metrics.endMs) {
-        countdownTitleEl.textContent = `距离 ${config.endTime} 下班`;
-        countdownValueEl.textContent = formatDuration(metrics.endMs - now.getTime());
-      } else {
-        countdownTitleEl.textContent = `距离 ${config.endTime} 下班`;
-        countdownValueEl.textContent = '已下班';
-      }
-
-      // Real-time browser tab title sync
-      document.title = `${curr} ${displayEarned.toFixed(2)} - 实时薪资`;
-
-      // Real-time Document Picture-in-Picture mini window sync
-      if (pipRefs && pipWindow && !pipWindow.closed) {
-        pipRefs.statusPill.className = statusPill.className;
-        pipRefs.statusText.textContent = statusText.textContent;
-        pipRefs.currencyLabel.textContent = curr;
-        pipRefs.todayAmount.textContent = displayEarned.toFixed(4);
-        pipRefs.rateText.textContent = rateTextEl.textContent;
-        pipRefs.progressText.textContent = progressTextEl.textContent;
-        pipRefs.progressFill.style.width = `${pct}%`;
-        pipRefs.monthAmount.textContent = monthAmountEl.textContent;
-        pipRefs.countdownTitle.textContent = countdownTitleEl.textContent;
-        pipRefs.countdownValue.textContent = countdownValueEl.textContent;
-      }
-    }
-
-    function showToast(msg) {
-      toastHint.textContent = msg;
-      toastHint.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastHint.classList.remove('show');
-      }, 3600);
-    }
-
-    function openFallbackPopup() {
-      const targetUrl = `${location.href.split('?')[0]}?mini=1`;
-      const popup = window.open(
-        targetUrl,
-        'salaryCalendarMini',
-        'popup=yes,width=350,height=230,menubar=no,toolbar=no,location=no,status=no'
-      );
-      if (popup) {
-        popup.focus();
-      }
-      showToast('当前环境不支持原生置顶，已弹出精简小窗（在 Chrome / Edge 中可实现系统级全局置顶）');
-    }
-
-    async function togglePipWidget() {
-      if (pipWindow && !pipWindow.closed) {
-        pipWindow.close();
-        return;
-      }
-
-      if (!('documentPictureInPicture' in window)) {
-        openFallbackPopup();
-        return;
-      }
-
-      try {
-        pipWindow = await window.documentPictureInPicture.requestWindow({
-          width: 340,
-          height: 215
-        });
-
-        [...document.styleSheets].forEach((sheet) => {
-          try {
-            const style = pipWindow.document.createElement('style');
-            style.textContent = [...sheet.cssRules].map((r) => r.cssText).join('\n');
-            pipWindow.document.head.appendChild(style);
-          } catch {
-            // Ignore inaccessible stylesheets
-          }
-        });
-
-        pipWindow.document.body.className = 'mini-mode';
-        pipWindow.document.title = '实时薪资置顶小窗';
-        pipWindow.document.body.innerHTML = `
-          <main class="container">
-            <section class="glass-card">
-              <div class="top-bar">
-                <div class="status-pill" id="pipStatusPill">
-                  <span class="status-dot"></span>
-                  <span id="pipStatusText">加载中...</span>
-                </div>
-              </div>
-              <div class="hero">
-                <div class="hero-header">
-                  <span class="hero-label">今日已赚</span>
-                  <span class="rate-text" id="pipRateText"></span>
-                </div>
-                <div class="money-display">
-                  <span class="money-currency" id="pipCurrencyLabel">RM</span>
-                  <span class="money-amount" id="pipTodayAmount">0.0000</span>
-                </div>
-              </div>
-              <div class="progress-section">
-                <div class="progress-meta">
-                  <span>今日工时进度</span>
-                  <span id="pipProgressText">0.0%</span>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill" id="pipProgressFill"></div>
-                </div>
-              </div>
-              <div class="stats-grid">
-                <div class="stat-box">
-                  <div class="stat-title">本月累计已赚</div>
-                  <div class="stat-value" id="pipMonthAmount">RM 0.00</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-title" id="pipCountdownTitle">下班倒计时</div>
-                  <div class="stat-value" id="pipCountdownValue">--:--:--</div>
-                </div>
-              </div>
-            </section>
-          </main>
-        `;
-
-        pipRefs = {
-          statusPill: pipWindow.document.getElementById('pipStatusPill'),
-          statusText: pipWindow.document.getElementById('pipStatusText'),
-          currencyLabel: pipWindow.document.getElementById('pipCurrencyLabel'),
-          todayAmount: pipWindow.document.getElementById('pipTodayAmount'),
-          rateText: pipWindow.document.getElementById('pipRateText'),
-          progressText: pipWindow.document.getElementById('pipProgressText'),
-          progressFill: pipWindow.document.getElementById('pipProgressFill'),
-          monthAmount: pipWindow.document.getElementById('pipMonthAmount'),
-          countdownTitle: pipWindow.document.getElementById('pipCountdownTitle'),
-          countdownValue: pipWindow.document.getElementById('pipCountdownValue')
-        };
-
-        pipBtn.classList.add('active');
-        renderTicker();
-
-        pipWindow.addEventListener('pagehide', () => {
-          pipWindow = null;
-          pipRefs = null;
-          pipBtn.classList.remove('active');
-          renderTicker();
-        });
-      } catch {
-        pipWindow = null;
-        pipRefs = null;
-        pipBtn.classList.remove('active');
-        openFallbackPopup();
-      }
-    }
-
-    pipBtn.addEventListener('click', togglePipWidget);
-
-    if (isMiniWindow) {
-      window.addEventListener('storage', () => {
-        config = loadConfig();
-        monthDays = loadMonthDays(activeYear, activeMonth);
-        renderTicker();
-      });
-    }
-
-    function syncSettingsInputs() {
+    function syncInputsFromConfig() {
       cfgCurrency.value = config.currency;
       cfgSalary.value = config.monthlySalary;
       cfgStart.value = config.startTime;
       cfgEnd.value = config.endTime;
+      cfgLunchStart.value = config.lunchStart;
+      cfgLunchEnd.value = config.lunchEnd;
+      cfgPayday.value = config.payday;
+      cfgHealthInterval.value = config.healthInterval;
+      cfgOpacity.value = config.cardOpacity;
+      cfgOpacityVal.textContent = `${config.cardOpacity}%`;
+      soundBtn.textContent = config.soundEnabled ? '🔊 音效' : '🔇 静音';
+      soundBtn.classList.toggle('active', config.soundEnabled);
     }
 
-    function handleConfigInput() {
-      config = {
-        currency: cfgCurrency.value.trim() || 'RM',
-        monthlySalary: Math.max(0, Number(cfgSalary.value) || 0),
-        startTime: cfgStart.value || '08:30',
-        endTime: cfgEnd.value || '18:00'
-      };
-      saveConfig(config);
-      renderCalendar(new Date());
-      renderTicker();
+    // Boss Key
+    function updateBossDisguise() {
+      bossOverlay.classList.toggle('active', bossActive);
+      if (bossActive) {
+        bossTabExcel.classList.toggle('active', bossMode === 'excel');
+        bossTabTerm.classList.toggle('active', bossMode === 'term');
+        bossExcel.classList.toggle('active', bossMode === 'excel');
+        bossTerminal.classList.toggle('active', bossMode === 'term');
+        if (bossMode === 'excel') {
+          document.title = 'Q4_Financial_Report_v3.xlsx - Excel';
+          dynamicFavicon.href = EXCEL_FAVICON;
+        } else {
+          document.title = 'prod-builder@ap-southeast-1: ~/core-service';
+          dynamicFavicon.href = TERM_FAVICON;
+        }
+      } else {
+        dynamicFavicon.href = NORMAL_FAVICON;
+        updateUI();
+      }
     }
 
-    [cfgCurrency, cfgSalary, cfgStart, cfgEnd].forEach((input) => {
-      input.addEventListener('input', handleConfigInput);
-      input.addEventListener('change', handleConfigInput);
+    bossBtn.addEventListener('click', () => { bossActive = !bossActive; updateBossDisguise(); });
+    bossExitBtn.addEventListener('click', () => { bossActive = false; updateBossDisguise(); });
+    bossTabExcel.addEventListener('click', () => { bossMode = 'excel'; updateBossDisguise(); });
+    bossTabTerm.addEventListener('click', () => { bossMode = 'term'; updateBossDisguise(); });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        bossActive = !bossActive;
+        updateBossDisguise();
+      } else if (e.key === 'Escape' && bossActive) {
+        bossActive = false;
+        updateBossDisguise();
+      }
     });
 
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const preset = PRESETS[btn.dataset.preset];
-        if (!preset) return;
-        config = { ...preset };
+    // Sound toggle
+    soundBtn.addEventListener('click', () => {
+      config.soundEnabled = !config.soundEnabled;
+      saveConfig(config);
+      syncInputsFromConfig();
+      if (config.soundEnabled) playChime();
+    });
+
+    // Health banner actions
+    healthResetBtn.addEventListener('click', () => {
+      lastHealthResetMs = Date.now();
+      healthBannerShown = false;
+      healthBanner.classList.remove('show');
+    });
+    healthSnoozeBtn.addEventListener('click', () => {
+      healthSnoozeUntilMs = Date.now() + 10 * 60 * 1000;
+      healthBannerShown = false;
+      healthBanner.classList.remove('show');
+    });
+
+    // Treat pill cycle
+    treatPill.addEventListener('click', () => {
+      treatIndex = (treatIndex + 1) % TREATS.length;
+      updateUI();
+    });
+
+    // Break Timer
+    function toggleBreakTimer() {
+      const m = computeMetrics(new Date());
+      if (!breakState.running) {
+        breakState.running = true;
+        breakState.startMs = Date.now();
+      } else {
+        const elapsedMs = Math.max(0, Date.now() - breakState.startMs);
+        breakState.totalMs += elapsedMs;
+        breakState.totalEarned += (elapsedMs / 1000) * m.ratePerSecond;
+        breakState.running = false;
+        breakState.startMs = 0;
+      }
+      saveBreakState();
+      updateUI();
+    }
+
+    breakToggleBtn.addEventListener('click', toggleBreakTimer);
+
+    breakResetCurrentBtn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now < confirmResetCurrentUntil) {
+        breakState.running = false;
+        breakState.startMs = 0;
+        saveBreakState();
+        confirmResetCurrentUntil = 0;
+        breakResetCurrentBtn.textContent = '重置本次';
+        updateUI();
+      } else {
+        confirmResetCurrentUntil = now + 3000;
+        breakResetCurrentBtn.textContent = '确认重置?';
+        setTimeout(() => {
+          if (Date.now() >= confirmResetCurrentUntil) breakResetCurrentBtn.textContent = '重置本次';
+        }, 3100);
+      }
+    });
+
+    breakClearTotalBtn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now < confirmClearTotalUntil) {
+        breakState = { running: false, startMs: 0, totalMs: 0, totalEarned: 0 };
+        saveBreakState();
+        confirmClearTotalUntil = 0;
+        breakClearTotalBtn.textContent = '清空累计';
+        updateUI();
+      } else {
+        confirmClearTotalUntil = now + 3000;
+        breakClearTotalBtn.textContent = '确认清空?';
+        setTimeout(() => {
+          if (Date.now() >= confirmClearTotalUntil) breakClearTotalBtn.textContent = '清空累计';
+        }, 3100);
+      }
+    });
+
+    // Settings inputs
+    settingsBtn.addEventListener('click', () => {
+      settingsDrawer.classList.toggle('open');
+      settingsBtn.classList.toggle('active', settingsDrawer.classList.contains('open'));
+    });
+
+    [cfgCurrency, cfgSalary, cfgStart, cfgEnd, cfgLunchStart, cfgLunchEnd, cfgPayday, cfgHealthInterval].forEach(el => {
+      el.addEventListener('input', () => {
+        config.currency = cfgCurrency.value.trim() || 'RM';
+        config.monthlySalary = Math.max(0, Number(cfgSalary.value) || 0);
+        config.startTime = cfgStart.value || '08:30';
+        config.endTime = cfgEnd.value || '18:00';
+        config.lunchStart = cfgLunchStart.value || '12:30';
+        config.lunchEnd = cfgLunchEnd.value || '13:30';
+        config.payday = Math.min(31, Math.max(1, Number(cfgPayday.value) || 28));
+        config.healthInterval = Math.max(0, Number(cfgHealthInterval.value) || 0);
         saveConfig(config);
-        syncSettingsInputs();
-        renderCalendar(new Date());
-        renderTicker();
+        updateUI();
       });
     });
 
-    settingsBtn.addEventListener('click', () => {
-      const isOpen = settingsDrawer.classList.toggle('open');
-      settingsBtn.classList.toggle('active', isOpen);
+    cfgOpacity.addEventListener('input', () => {
+      config.cardOpacity = Number(cfgOpacity.value) || 80;
+      cfgOpacityVal.textContent = `${config.cardOpacity}%`;
+      saveConfig(config);
+      applyTheme(config.theme, config.cardOpacity);
     });
 
-    demoBtn.addEventListener('click', () => {
-      demoMode = !demoMode;
-      demoBtn.classList.toggle('demo-active', demoMode);
-      if (demoMode) {
-        const now = new Date();
-        const metrics = getWorkMetrics(now);
-        const real = computeTodayRealState(now, metrics);
-        demoBaseEarned = real.todayEarned;
-        demoStartMs = Date.now();
-      }
-      renderTicker();
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        Object.assign(config, p);
+        saveConfig(config);
+        syncInputsFromConfig();
+        updateUI();
+      });
     });
 
     resetCalBtn.addEventListener('click', () => {
       monthDays = buildDefaultMonthDays(activeYear, activeMonth);
       saveMonthDays(activeYear, activeMonth, monthDays);
-      renderCalendar(new Date());
-      renderTicker();
+      renderCalendar();
+      updateUI();
     });
 
-    syncSettingsInputs();
-    renderCalendar(initialNow);
-    renderTicker();
-    setInterval(renderTicker, 100);
+    // Export / Import settings.json
+    exportBtn.addEventListener('click', () => {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        config,
+        breakState,
+        calendar: { [getMonthKey(activeYear, activeMonth)]: monthDays }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'settings.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 settings.json');
+    });
+
+    importBtn.addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (data.config) {
+            config = { ...DEFAULT_CONFIG, ...data.config };
+            saveConfig(config);
+          }
+          if (data.breakState) {
+            breakState = { ...breakState, ...data.breakState };
+            saveBreakState();
+          }
+          if (data.calendar && typeof data.calendar === 'object') {
+            for (const [ym, daysMap] of Object.entries(data.calendar)) {
+              localStorage.setItem(CALENDAR_KEY_PREFIX + ym, JSON.stringify(daysMap));
+            }
+            monthDays = loadMonthDays(activeYear, activeMonth);
+          }
+          syncInputsFromConfig();
+          renderThemeSwatches();
+          applyTheme(config.theme, config.cardOpacity);
+          renderCalendar();
+          updateUI();
+          showToast('配置导入成功！');
+        } catch {
+          showToast('导入失败：JSON 格式无效');
+        }
+      };
+      reader.readAsText(file);
+      importFile.value = '';
+    });
+
+    // Demo Mode
+    demoBtn.addEventListener('click', () => {
+      demoMode = !demoMode;
+      demoBtn.classList.toggle('demo-active', demoMode);
+      demoBtn.textContent = demoMode ? '⏹ 退出演示' : '⚡ 演示';
+      if (demoMode) {
+        demoStartMs = Date.now();
+        demoBaseEarned = 0;
+      }
+      updateUI();
+    });
+
+    // Document Picture-in-Picture (with 2 mini tabs: Live Salary & Break Timer)
+    async function openPipWindow() {
+      if (pipWindow && !pipWindow.closed) {
+        pipWindow.close();
+        return;
+      }
+      if (!('documentPictureInPicture' in window)) {
+        showToast('当前浏览器不支持系统级置顶小窗，请使用 Chrome / Edge 116+');
+        return;
+      }
+      try {
+        pipWindow = await window.documentPictureInPicture.requestWindow({ width: 290, height: 175 });
+        const doc = pipWindow.document;
+        doc.head.innerHTML = `
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+              font-family: "Segoe UI", system-ui, sans-serif;
+              background: #0d131c; color: #f3f7fc;
+              padding: 10px 12px; display: flex; flex-direction: column;
+              justify-content: space-between; height: 100vh; overflow: hidden;
+            }
+            .tabs { display: flex; gap: 6px; margin-bottom: 6px; }
+            .tab {
+              flex: 1; padding: 4px 0; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12);
+              background: rgba(255,255,255,0.05); color: #9aa7bc; font-size: 11px; cursor: pointer;
+            }
+            .tab.active { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.5); color: #34d399; font-weight: 600; }
+            .panel { display: none; flex-direction: column; gap: 5px; flex: 1; justify-content: center; }
+            .panel.active { display: flex; }
+            .amt { font-size: 24px; font-weight: 800; color: #34d399; font-variant-numeric: tabular-nums; }
+            .sub { font-size: 11px; color: #9aa7bc; }
+            .track { height: 5px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+            .fill { height: 100%; width: 0%; background: #10b981; }
+            .btn {
+              padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.45);
+              background: rgba(16,185,129,0.16); color: #34d399; font-size: 12px; font-weight: 600; cursor: pointer;
+            }
+          </style>
+        `;
+        doc.body.innerHTML = `
+          <div class="tabs">
+            <button id="tSal" class="tab active">💰 实时薪资</button>
+            <button id="tBrk" class="tab">🐟 摸鱼计时</button>
+          </div>
+          <div id="pSal" class="panel active">
+            <div id="pStatus" class="sub">正在搬砖</div>
+            <div id="pAmt" class="amt">RM 0.0000</div>
+            <div class="track"><div id="pFill" class="fill"></div></div>
+            <div id="pCd" class="sub">距离下班: --:--:--</div>
+          </div>
+          <div id="pBrk" class="panel">
+            <div id="pBrkAmt" class="amt">RM 0.0000</div>
+            <div id="pBrkTime" class="sub">本次 00:00:00</div>
+            <button id="pBrkBtn" class="btn">▶ 开始摸鱼计时</button>
+          </div>
+        `;
+        const tSal = doc.getElementById('tSal');
+        const tBrk = doc.getElementById('tBrk');
+        const pSal = doc.getElementById('pSal');
+        const pBrk = doc.getElementById('pBrk');
+        const switchTab = (tab) => {
+          pipActiveTab = tab;
+          tSal.classList.toggle('active', tab === 'salary');
+          tBrk.classList.toggle('active', tab === 'break');
+          pSal.classList.toggle('active', tab === 'salary');
+          pBrk.classList.toggle('active', tab === 'break');
+        };
+        tSal.addEventListener('click', () => switchTab('salary'));
+        tBrk.addEventListener('click', () => switchTab('break'));
+        doc.getElementById('pBrkBtn').addEventListener('click', toggleBreakTimer);
+
+        pipRefs = {
+          amount: doc.getElementById('pAmt'),
+          status: doc.getElementById('pStatus'),
+          countdown: doc.getElementById('pCd'),
+          progress: doc.getElementById('pFill'),
+          breakAmount: doc.getElementById('pBrkAmt'),
+          breakTime: doc.getElementById('pBrkTime'),
+          breakBtn: doc.getElementById('pBrkBtn')
+        };
+        pipBtn.classList.add('active');
+        pipWindow.addEventListener('pagehide', () => {
+          pipWindow = null;
+          pipRefs = null;
+          pipBtn.classList.remove('active');
+        });
+        updateUI();
+      } catch {
+        showToast('无法打开悬浮小窗，请检查浏览器权限');
+      }
+    }
+
+    pipBtn.addEventListener('click', openPipWindow);
+
+    // Init
+    syncInputsFromConfig();
+    renderThemeSwatches();
+    applyTheme(config.theme, config.cardOpacity);
+    renderCalendar();
+    updateUI();
+    setInterval(updateUI, 200);
   </script>
 </body>
 </html>
