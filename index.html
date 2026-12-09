@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时日历工资计算器</title>
+  <style>
+    :root {
+      --bg-page: #090d14;
+      --bg-card: rgba(18, 24, 34, 0.78);
+      --bg-sub: rgba(255, 255, 255, 0.045);
+      --bg-sub-hover: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.11);
+      --text-primary: #f3f7fc;
+      --text-secondary: #9aa7bc;
+      --text-muted: #657287;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.42);
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.10) 0%, transparent 45%),
+        var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-sub);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .status-pill.working .status-dot {
+      background: var(--emerald-bright);
+      box-shadow: 0 0 10px var(--emerald-bright);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    .status-pill.rest .status-dot {
+      background: var(--text-muted);
+    }
+
+    .status-pill.demo .status-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-chip:hover {
+      background: var(--bg-sub-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-chip.active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .btn-chip.demo-active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+    }
+
+    .btn-chip svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Hero Earnings */
+    .hero {
+      margin-bottom: 14px;
+    }
+
+    .hero-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .rate-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .money-display {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      line-height: 1.1;
+    }
+
+    .money-currency {
+      font-size: clamp(18px, 4vw, 22px);
+      font-weight: 600;
+      color: var(--emerald-bright);
+    }
+
+    .money-amount {
+      font-size: clamp(32px, 8vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 0 26px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      margin-bottom: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #059669 0%, #34d399 100%);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
+      transition: width 0.15s linear;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-sub);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 13px;
+      padding: 11px 13px;
+    }
+
+    .stat-title {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Settings Drawer */
+    .settings-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .settings-drawer.open {
+      display: block;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .field input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--emerald-bright);
+    }
+
+    /* Calendar Card */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cal-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cal-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .cal-subtitle {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reset-cal-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reset-cal-btn:hover {
+      background: var(--bg-sub-hover);
+      color: var(--text-primary);
+    }
+
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 0.92;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .day-cell:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .day-cell.workday {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #e9fff6;
+    }
+
+    .day-cell.workday:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .day-cell.today {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+    }
+
+    /* Toast hint */
+    .toast-hint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(18, 24, 34, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast-hint.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mini / PiP compact mode */
+    body.mini-mode {
+      background: #0b1018;
+      overflow: hidden;
+    }
+
+    body.mini-mode .container {
+      max-width: 100%;
+      padding: 8px;
+      gap: 0;
+    }
+
+    body.mini-mode .glass-card {
+      padding: 11px 13px;
+      border-radius: 14px;
+    }
+
+    body.mini-mode .calendar-card,
+    body.mini-mode .top-actions,
+    body.mini-mode .settings-drawer {
+      display: none !important;
+    }
+
+    body.mini-mode .top-bar {
+      margin-bottom: 6px;
+    }
+
+    body.mini-mode .status-pill {
+      padding: 3px 9px;
+      font-size: 11px;
+    }
+
+    body.mini-mode .hero {
+      margin-bottom: 8px;
+    }
+
+    body.mini-mode .money-amount {
+      font-size: 28px;
+    }
+
+    body.mini-mode .money-currency {
+      font-size: 16px;
+    }
+
+    body.mini-mode .progress-section {
+      margin-bottom: 8px;
+    }
+
+    body.mini-mode .progress-meta {
+      font-size: 10.5px;
+      margin-bottom: 4px;
+    }
+
+    body.mini-mode .progress-track {
+      height: 5px;
+    }
+
+    body.mini-mode .stats-grid {
+      gap: 7px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.mini-mode .stat-box {
+      padding: 7px 9px;
+      border-radius: 10px;
+    }
+
+    body.mini-mode .stat-title {
+      font-size: 10px;
+      margin-bottom: 2px;
+    }
+
+    body.mini-mode .stat-value {
+      font-size: 14px;
+    }
+
+    body.mini-mode .stat-sub {
+      display: none;
+    }
+
+    .day-num {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .day-tag {
+      font-size: 9.5px;
+      opacity: 0.82;
+      line-height: 1;
+    }
+
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .legend-swatch.work {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .legend-swatch.today {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    }
+
+    @media (max-width: 380px) {
+      .container {
+        padding: 10px 8px 20px;
+      }
+      .glass-card {
+        padding: 14px 12px;
+        border-radius: 16px;
+      }
+      .stats-grid, .settings-grid {
+        grid-template-columns: 1fr;
+      }
+      .day-cell {
+        min-height: 36px;
+        border-radius: 8px;
+      }
+      .day-tag {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Top Dashboard Card -->
+    <section class="glass-card">
+      <div class="top-bar">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">初始化中...</span>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="btn-chip" id="pipBtn" title="置顶悬浮窗 / 迷你模式">
+            <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+            置顶小窗
+          </button>
+          <button type="button" class="btn-chip" id="demoBtn" title="强制演示模式：随时预览实时跳动">演示</button>
+          <button type="button" class="btn-chip" id="settingsBtn">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            设置
+          </button>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="hero-header">
+          <span class="hero-label">今日已赚</span>
+          <span class="rate-text" id="rateText">RM 0.00/h · RM 0.00000/s</span>
+        </div>
+        <div class="money-display">
+          <span class="money-currency" id="currencyLabel">RM</span>
+          <span class="money-amount" id="todayAmount">0.0000</span>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-meta">
+          <span>今日工时进度</span>
+          <span id="progressText">0.0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-title">本月累计已赚</div>
+          <div class="stat-value" id="monthAmount">RM 0.00</div>
+          <div class="stat-sub" id="monthSub">日薪 RM 0.00 · 已过 0 天</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title" id="countdownTitle">距离 18:00 下班</div>
+          <div class="stat-value" id="countdownValue">--:--:--</div>
+          <div class="stat-sub" id="countdownSub">08:30 - 18:00 (9.5h)</div>
+        </div>
+      </div>
+
+      <!-- Collapsible Settings Panel -->
+      <div class="settings-drawer" id="settingsDrawer">
+        <div class="preset-row">
+          <span class="preset-label">快捷预设：</span>
+          <button type="button" class="preset-btn" data-preset="4k">4k / 8:30-18:00</button>
+          <button type="button" class="preset-btn" data-preset="1k">1k / 8:30-17:30</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="cfgCurrency">货币符号</label>
+            <input id="cfgCurrency" type="text" maxlength="6" />
+          </div>
+          <div class="field">
+            <label for="cfgSalary">月薪</label>
+            <input id="cfgSalary" type="number" min="0" step="100" />
+          </div>
+          <div class="field">
+            <label for="cfgStart">上班时间</label>
+            <input id="cfgStart" type="time" />
+          </div>
+          <div class="field">
+            <label for="cfgEnd">下班时间</label>
+            <input id="cfgEnd" type="time" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Monthly Calendar Card -->
+    <section class="glass-card calendar-card">
+      <div class="cal-header">
+        <div class="cal-title-group">
+          <div class="cal-title" id="calTitle">2026 年 12 月出勤日历</div>
+          <div class="cal-subtitle" id="calSubtitle">本月出勤 N = 23 天 · 日薪 RM 173.91</div>
+        </div>
+        <button type="button" class="reset-cal-btn" id="resetCalBtn">重置本月日历</button>
+      </div>
+
+      <div class="weekdays-row">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div class="cal-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch work"></span>出勤</span>
+          <span class="legend-item"><span class="legend-swatch"></span>休息 / 请假</span>
+          <span class="legend-item"><span class="legend-swatch today"></span>今天</span>
+        </div>
+        <span>点击日期切换出勤状态</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-hint" id="toastHint"></div>
+
+  <script>
+    const CONFIG_KEY = 'salary_calendar_config_v1';
+    const CALENDAR_KEY_PREFIX = 'salary_calendar_days_';
+
+    const DEFAULT_CONFIG = {
+      currency: 'RM',
+      monthlySalary: 4000,
+      startTime: '08:30',
+      endTime: '18:00'
+    };
+
+    const PRESETS = {
+      '4k': { currency: 'RM', monthlySalary: 4000, startTime: '08:30', endTime: '18:00' },
+      '1k': { currency: 'RM', monthlySalary: 1000, startTime: '08:30', endTime: '17:30' }
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        return raw ? { ...DEFAULT_CONFIG, ...JSON.parse(raw) } : { ...DEFAULT_CONFIG };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    }
+
+    function getMonthKey(year, monthIndex) {
+      return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+    }
+
+    function buildDefaultMonthDays(year, monthIndex) {
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      const map = {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(year, monthIndex, d).getDay(); // 0=Sun, 6=Sat
+        map[d] = dow >= 1 && dow <= 5;
+      }
+      return map;
+    }
+
+    function loadMonthDays(year, monthIndex) {
+      const key = CALENDAR_KEY_PREFIX + getMonthKey(year, monthIndex);
+      const defaults = buildDefaultMonthDays(year, monthIndex);
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return { ...defaults, ...parsed };
+      } catch {
+        return defaults;
+      }
+    }
+
+    function saveMonthDays(year, monthIndex, map) {
+      const key = CALENDAR_KEY_PREFIX + getMonthKey(year, monthIndex);
+      localStorage.setItem(key, JSON.stringify(map));
+    }
+
+    let config = loadConfig();
+    const initialNow = new Date();
+    let activeYear = initialNow.getFullYear();
+    let activeMonth = initialNow.getMonth();
+    let monthDays = loadMonthDays(activeYear, activeMonth);
+
+    let demoMode = false;
+    let demoStartMs = 0;
+    let demoBaseEarned = 0;
+
+    let pipWindow = null;
+    let pipRefs = null;
+    let toastTimer = null;
+
+    const isMiniWindow = new URLSearchParams(window.location.search).get('mini') === '1';
+    if (isMiniWindow) {
+      document.body.classList.add('mini-mode');
+    }
+
+    // DOM references
+    const statusPill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    const pipBtn = document.getElementById('pipBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const toastHint = document.getElementById('toastHint');
+
+    const currencyLabel = document.getElementById('currencyLabel');
+    const todayAmountEl = document.getElementById('todayAmount');
+    const rateTextEl = document.getElementById('rateText');
+    const progressTextEl = document.getElementById('progressText');
+    const progressFillEl = document.getElementById('progressFill');
+    const monthAmountEl = document.getElementById('monthAmount');
+    const monthSubEl = document.getElementById('monthSub');
+    const countdownTitleEl = document.getElementById('countdownTitle');
+    const countdownValueEl = document.getElementById('countdownValue');
+    const countdownSubEl = document.getElementById('countdownSub');
+
+    const calTitleEl = document.getElementById('calTitle');
+    const calSubtitleEl = document.getElementById('calSubtitle');
+    const calendarGrid = document.getElementById('calendarGrid');
+    const resetCalBtn = document.getElementById('resetCalBtn');
+
+    const cfgCurrency = document.getElementById('cfgCurrency');
+    const cfgSalary = document.getElementById('cfgSalary');
+    const cfgStart = document.getElementById('cfgStart');
+    const cfgEnd = document.getElementById('cfgEnd');
+
+    function parseTimeToMinutes(timeStr) {
+      const [h, m] = (timeStr || '00:00').split(':').map(Number);
+      return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function getWorkMetrics(now) {
+      const startMin = parseTimeToMinutes(config.startTime);
+      let endMin = parseTimeToMinutes(config.endTime);
+      if (endMin <= startMin) endMin = startMin + 60;
+
+      const totalWorkMinutes = endMin - startMin;
+      const dailyHours = totalWorkMinutes / 60;
+      const totalWorkSeconds = totalWorkMinutes * 60;
+
+      const attendedDaysCount = Object.values(monthDays).filter(Boolean).length;
+      const dailySalary = attendedDaysCount > 0 ? config.monthlySalary / attendedDaysCount : 0;
+      const hourlyRate = dailyHours > 0 ? dailySalary / dailyHours : 0;
+      const perSecondRate = totalWorkSeconds > 0 ? dailySalary / totalWorkSeconds : 0;
+
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      const startMs = startOfDay.getTime() + startMin * 60 * 1000;
+      const endMs = startOfDay.getTime() + endMin * 60 * 1000;
+
+      return {
+        dailyHours,
+        attendedDaysCount,
+        dailySalary,
+        hourlyRate,
+        perSecondRate,
+        startMs,
+        endMs,
+        totalWorkMs: endMs - startMs
+      };
+    }
+
+    function computeTodayRealState(now, metrics) {
+      const todayNum = now.getDate();
+      const isTodayWorkday = Boolean(monthDays[todayNum]);
+      const nowMs = now.getTime();
+
+      let todayEarned = 0;
+      let progress = 0;
+      let mode = 'off'; // 'rest' | 'before' | 'working' | 'after'
+
+      if (!isTodayWorkday) {
+        mode = 'rest';
+      } else if (nowMs < metrics.startMs) {
+        mode = 'before';
+      } else if (nowMs < metrics.endMs) {
+        mode = 'working';
+        progress = (nowMs - metrics.startMs) / metrics.totalWorkMs;
+        todayEarned = progress * metrics.dailySalary;
+      } else {
+        mode = 'after';
+        progress = 1;
+        todayEarned = metrics.dailySalary;
+      }
+
+      return { isTodayWorkday, todayEarned, progress, mode };
+    }
+
+    function renderCalendar(now) {
+      const todayDate = now.getDate();
+      const isSameMonth = now.getFullYear() === activeYear && now.getMonth() === activeMonth;
+      const daysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
+
+      // Convert JS getDay() (0=Sun..6=Sat) to Monday-first offset (0=Mon..6=Sun)
+      const firstDow = new Date(activeYear, activeMonth, 1).getDay();
+      const leadingBlanks = (firstDow + 6) % 7;
+
+      calTitleEl.textContent = `${activeYear} 年 ${activeMonth + 1} 月出勤日历`;
+
+      const metrics = getWorkMetrics(now);
+      const curr = config.currency || 'RM';
+      calSubtitleEl.textContent = `本月出勤 N = ${metrics.attendedDaysCount} 天 · 日薪 ${curr} ${metrics.dailySalary.toFixed(2)}`;
+
+      calendarGrid.innerHTML = '';
+
+      for (let i = 0; i < leadingBlanks; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'day-cell empty';
+        calendarGrid.appendChild(blank);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isWork = Boolean(monthDays[d]);
+        const isToday = isSameMonth && d === todayDate;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'day-cell' + (isWork ? ' workday' : '') + (isToday ? ' today' : '');
+        cell.title = `${activeMonth + 1}月${d}日：${isWork ? '出勤（点击取消）' : '休息/未出勤（点击设为出勤）'}`;
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'day-num';
+        numSpan.textContent = d;
+
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'day-tag';
+        tagSpan.textContent = isWork ? '班' : '休';
+
+        cell.appendChild(numSpan);
+        cell.appendChild(tagSpan);
+
+        cell.addEventListener('click', () => {
+          monthDays[d] = !monthDays[d];
+          saveMonthDays(activeYear, activeMonth, monthDays);
+          renderCalendar(new Date());
+          renderTicker();
+        });
+
+        calendarGrid.appendChild(cell);
+      }
+    }
+
+    function renderTicker() {
+      const now = new Date();
+      // Handle midnight month rollover automatically
+      if (now.getFullYear() !== activeYear || now.getMonth() !== activeMonth) {
+        activeYear = now.getFullYear();
+        activeMonth = now.getMonth();
+        monthDays = loadMonthDays(activeYear, activeMonth);
+        renderCalendar(now);
+      }
+
+      const metrics = getWorkMetrics(now);
+      const real = computeTodayRealState(now, metrics);
+      const curr = config.currency || 'RM';
+
+      let displayEarned = real.todayEarned;
+      let displayProgress = real.progress;
+
+      if (demoMode) {
+        const elapsedSec = (Date.now() - demoStartMs) / 1000;
+        displayEarned = demoBaseEarned + elapsedSec * metrics.perSecondRate;
+        displayProgress = metrics.dailySalary > 0 ? Math.min(1, displayEarned / metrics.dailySalary) : 0;
+        statusPill.className = 'status-pill demo';
+        statusText.textContent = '演示模式（实时模拟跳动中）';
+      } else if (real.mode === 'rest') {
+        statusPill.className = 'status-pill rest';
+        statusText.textContent = '今日休息 / 未出勤';
+      } else if (real.mode === 'working') {
+        statusPill.className = 'status-pill working';
+        statusText.textContent = '努力搬砖中';
+      } else if (real.mode === 'before') {
+        statusPill.className = 'status-pill';
+        statusText.textContent = '未到上班时间';
+      } else {
+        statusPill.className = 'status-pill';
+        statusText.textContent = '非工作时间（已锁定今日收益）';
+      }
+
+      currencyLabel.textContent = curr;
+      todayAmountEl.textContent = displayEarned.toFixed(4);
+      rateTextEl.textContent = `${curr} ${metrics.hourlyRate.toFixed(2)}/h · ${curr} ${metrics.perSecondRate.toFixed(5)}/s`;
+
+      const pct = (displayProgress * 100).toFixed(1);
+      progressTextEl.textContent = `${pct}%`;
+      progressFillEl.style.width = `${pct}%`;
+
+      // Past attended days in current month before today
+      const todayNum = now.getDate();
+      let pastAttendedDays = 0;
+      for (let d = 1; d < todayNum; d++) {
+        if (monthDays[d]) pastAttendedDays++;
+      }
+
+      const monthEarned = pastAttendedDays * metrics.dailySalary + displayEarned;
+      monthAmountEl.textContent = `${curr} ${monthEarned.toFixed(2)}`;
+      monthSubEl.textContent = `日薪 ${curr} ${metrics.dailySalary.toFixed(2)} · 此前已出勤 ${pastAttendedDays} 天`;
+
+      countdownSubEl.textContent = `${config.startTime} - ${config.endTime} (${metrics.dailyHours.toFixed(1)}h)`;
+
+      if (!real.isTodayWorkday) {
+        countdownTitleEl.textContent = '今日排班状态';
+        countdownValueEl.textContent = '休息日';
+      } else if (now.getTime() < metrics.startMs) {
+        countdownTitleEl.textContent = `距离 ${config.startTime} 上班`;
+        countdownValueEl.textContent = formatDuration(metrics.startMs - now.getTime());
+      } else if (now.getTime() < metrics.endMs) {
+        countdownTitleEl.textContent = `距离 ${config.endTime} 下班`;
+        countdownValueEl.textContent = formatDuration(metrics.endMs - now.getTime());
+      } else {
+        countdownTitleEl.textContent = `距离 ${config.endTime} 下班`;
+        countdownValueEl.textContent = '已下班';
+      }
+
+      // Real-time browser tab title sync
+      document.title = `${curr} ${displayEarned.toFixed(2)} - 实时薪资`;
+
+      // Real-time Document Picture-in-Picture mini window sync
+      if (pipRefs && pipWindow && !pipWindow.closed) {
+        pipRefs.statusPill.className = statusPill.className;
+        pipRefs.statusText.textContent = statusText.textContent;
+        pipRefs.currencyLabel.textContent = curr;
+        pipRefs.todayAmount.textContent = displayEarned.toFixed(4);
+        pipRefs.rateText.textContent = rateTextEl.textContent;
+        pipRefs.progressText.textContent = progressTextEl.textContent;
+        pipRefs.progressFill.style.width = `${pct}%`;
+        pipRefs.monthAmount.textContent = monthAmountEl.textContent;
+        pipRefs.countdownTitle.textContent = countdownTitleEl.textContent;
+        pipRefs.countdownValue.textContent = countdownValueEl.textContent;
+      }
+    }
+
+    function showToast(msg) {
+      toastHint.textContent = msg;
+      toastHint.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastHint.classList.remove('show');
+      }, 3600);
+    }
+
+    function openFallbackPopup() {
+      const targetUrl = `${location.href.split('?')[0]}?mini=1`;
+      const popup = window.open(
+        targetUrl,
+        'salaryCalendarMini',
+        'popup=yes,width=350,height=230,menubar=no,toolbar=no,location=no,status=no'
+      );
+      if (popup) {
+        popup.focus();
+      }
+      showToast('当前环境不支持原生置顶，已弹出精简小窗（在 Chrome / Edge 中可实现系统级全局置顶）');
+    }
+
+    async function togglePipWidget() {
+      if (pipWindow && !pipWindow.closed) {
+        pipWindow.close();
+        return;
+      }
+
+      if (!('documentPictureInPicture' in window)) {
+        openFallbackPopup();
+        return;
+      }
+
+      try {
+        pipWindow = await window.documentPictureInPicture.requestWindow({
+          width: 340,
+          height: 215
+        });
+
+        [...document.styleSheets].forEach((sheet) => {
+          try {
+            const style = pipWindow.document.createElement('style');
+            style.textContent = [...sheet.cssRules].map((r) => r.cssText).join('\n');
+            pipWindow.document.head.appendChild(style);
+          } catch {
+            // Ignore inaccessible stylesheets
+          }
+        });
+
+        pipWindow.document.body.className = 'mini-mode';
+        pipWindow.document.title = '实时薪资置顶小窗';
+        pipWindow.document.body.innerHTML = `
+          <main class="container">
+            <section class="glass-card">
+              <div class="top-bar">
+                <div class="status-pill" id="pipStatusPill">
+                  <span class="status-dot"></span>
+                  <span id="pipStatusText">加载中...</span>
+                </div>
+              </div>
+              <div class="hero">
+                <div class="hero-header">
+                  <span class="hero-label">今日已赚</span>
+                  <span class="rate-text" id="pipRateText"></span>
+                </div>
+                <div class="money-display">
+                  <span class="money-currency" id="pipCurrencyLabel">RM</span>
+                  <span class="money-amount" id="pipTodayAmount">0.0000</span>
+                </div>
+              </div>
+              <div class="progress-section">
+                <div class="progress-meta">
+                  <span>今日工时进度</span>
+                  <span id="pipProgressText">0.0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="pipProgressFill"></div>
+                </div>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-title">本月累计已赚</div>
+                  <div class="stat-value" id="pipMonthAmount">RM 0.00</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-title" id="pipCountdownTitle">下班倒计时</div>
+                  <div class="stat-value" id="pipCountdownValue">--:--:--</div>
+                </div>
+              </div>
+            </section>
+          </main>
+        `;
+
+        pipRefs = {
+          statusPill: pipWindow.document.getElementById('pipStatusPill'),
+          statusText: pipWindow.document.getElementById('pipStatusText'),
+          currencyLabel: pipWindow.document.getElementById('pipCurrencyLabel'),
+          todayAmount: pipWindow.document.getElementById('pipTodayAmount'),
+          rateText: pipWindow.document.getElementById('pipRateText'),
+          progressText: pipWindow.document.getElementById('pipProgressText'),
+          progressFill: pipWindow.document.getElementById('pipProgressFill'),
+          monthAmount: pipWindow.document.getElementById('pipMonthAmount'),
+          countdownTitle: pipWindow.document.getElementById('pipCountdownTitle'),
+          countdownValue: pipWindow.document.getElementById('pipCountdownValue')
+        };
+
+        pipBtn.classList.add('active');
+        renderTicker();
+
+        pipWindow.addEventListener('pagehide', () => {
+          pipWindow = null;
+          pipRefs = null;
+          pipBtn.classList.remove('active');
+          renderTicker();
+        });
+      } catch {
+        pipWindow = null;
+        pipRefs = null;
+        pipBtn.classList.remove('active');
+        openFallbackPopup();
+      }
+    }
+
+    pipBtn.addEventListener('click', togglePipWidget);
+
+    if (isMiniWindow) {
+      window.addEventListener('storage', () => {
+        config = loadConfig();
+        monthDays = loadMonthDays(activeYear, activeMonth);
+        renderTicker();
+      });
+    }
+
+    function syncSettingsInputs() {
+      cfgCurrency.value = config.currency;
+      cfgSalary.value = config.monthlySalary;
+      cfgStart.value = config.startTime;
+      cfgEnd.value = config.endTime;
+    }
+
+    function handleConfigInput() {
+      config = {
+        currency: cfgCurrency.value.trim() || 'RM',
+        monthlySalary: Math.max(0, Number(cfgSalary.value) || 0),
+        startTime: cfgStart.value || '08:30',
+        endTime: cfgEnd.value || '18:00'
+      };
+      saveConfig(config);
+      renderCalendar(new Date());
+      renderTicker();
+    }
+
+    [cfgCurrency, cfgSalary, cfgStart, cfgEnd].forEach((input) => {
+      input.addEventListener('input', handleConfigInput);
+      input.addEventListener('change', handleConfigInput);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = PRESETS[btn.dataset.preset];
+        if (!preset) return;
+        config = { ...preset };
+        saveConfig(config);
+        syncSettingsInputs();
+        renderCalendar(new Date());
+        renderTicker();
+      });
+    });
+
+    settingsBtn.addEventListener('click', () => {
+      const isOpen = settingsDrawer.classList.toggle('open');
+      settingsBtn.classList.toggle('active', isOpen);
+    });
+
+    demoBtn.addEventListener('click', () => {
+      demoMode = !demoMode;
+      demoBtn.classList.toggle('demo-active', demoMode);
+      if (demoMode) {
+        const now = new Date();
+        const metrics = getWorkMetrics(now);
+        const real = computeTodayRealState(now, metrics);
+        demoBaseEarned = real.todayEarned;
+        demoStartMs = Date.now();
+      }
+      renderTicker();
+    });
+
+    resetCalBtn.addEventListener('click', () => {
+      monthDays = buildDefaultMonthDays(activeYear, activeMonth);
+      saveMonthDays(activeYear, activeMonth, monthDays);
+      renderCalendar(new Date());
+      renderTicker();
+    });
+
+    syncSettingsInputs();
+    renderCalendar(initialNow);
+    renderTicker();
+    setInterval(renderTicker, 100);
+  </script>
+</body>
+</html>
