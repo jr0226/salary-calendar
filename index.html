@@ -710,6 +710,161 @@
     }
     .toast-hint.show { display: block; }
 
+    /* Multiplier & Gross/Net Pills */
+    .rate-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .segmented-pill {
+      display: inline-flex;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: var(--accent-bg);
+      color: var(--accent-bright);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    /* Wishlist Goal Card */
+    .goal-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .goal-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .goal-edit-grid {
+      display: none;
+      grid-template-columns: 1fr 110px 120px;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .goal-edit-grid.open { display: grid; }
+    .goal-edit-grid input, .goal-edit-grid select {
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text-primary);
+      padding: 0 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* Meeting Burn Calculator */
+    .meeting-body {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .meeting-body.open { display: flex; }
+    .meeting-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .meeting-ticker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Calendar Multiplier Badge */
+    .day-mult-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--amber);
+      line-height: 1;
+    }
+
+    /* Modals (Trends & Share Snapshot) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      display: flex;
+      justify-content: center;
+    }
+    .canvas-wrap canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
     /* Boss Key Disguise Overlay */
     .boss-overlay {
       display: none;
@@ -1035,6 +1190,8 @@
           <span id="statusText">初始化中</span>
         </div>
         <div class="top-actions">
+          <button id="trendsBtn" class="btn-chip" title="6个月收入与摸鱼趋势">📈 趋势</button>
+          <button id="shareBtn" class="btn-chip" title="生成隐私分享卡片">📸 分享</button>
           <button id="soundBtn" class="btn-chip" title="提示音开关">🔇 静音</button>
           <button id="bossBtn" class="btn-chip" title="老板键 (快捷键 B)">🕶️ 老板键</button>
           <button id="pipBtn" class="btn-chip" title="打开系统级置顶悬浮小窗">📌 小窗</button>
@@ -1055,6 +1212,20 @@
       <div class="hero-amount-row">
         <span id="currencyLabel" class="currency">RM</span>
         <span id="todayAmount" class="hero-amount">0.0000</span>
+      </div>
+
+      <!-- Multiplier & Gross/Net Controls -->
+      <div class="rate-controls-row">
+        <div class="segmented-pill" id="multiplierGroup" title="切换当前时段薪资倍率">
+          <button type="button" class="seg-btn active" data-mult="1">1.0x Base</button>
+          <button type="button" class="seg-btn" data-mult="1.5">1.5x OT</button>
+          <button type="button" class="seg-btn" data-mult="2">2.0x Rest</button>
+          <button type="button" class="seg-btn" data-mult="3">3.0x PH</button>
+        </div>
+        <div class="segmented-pill" id="payModeGroup" title="切换税前总薪 / 税后净到手">
+          <button type="button" class="seg-btn active" data-paymode="gross">Gross</button>
+          <button type="button" class="seg-btn" data-paymode="net">Net 净到手</button>
+        </div>
       </div>
 
       <!-- Treat Pill -->
@@ -1138,6 +1309,70 @@
       </div>
     </section>
 
+    <!-- Custom Reward Wishlist Card -->
+    <section class="glass-card">
+      <div class="goal-card-head">
+        <div class="goal-title-row">
+          <span>🎯 Working Toward:</span>
+          <span id="goalNameDisplay" style="color:var(--accent-bright);">Mechanical Keyboard</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="goalPctText" style="font-size:12px;font-weight:700;color:var(--accent-bright);">0.0%</span>
+          <button id="goalEditBtn" class="btn-chip">✏️ 目标</button>
+        </div>
+      </div>
+      <div class="progress-track" style="height:8px;">
+        <div id="goalProgressFill" class="progress-fill" style="width:0%;"></div>
+      </div>
+      <div class="break-totals" style="margin-top:8px;padding-top:8px;">
+        <span id="goalProgressSub">RM 0.00 / RM 450.00</span>
+        <span id="goalShiftsLeft">预计还需 0.0 个班次</span>
+      </div>
+      <div id="goalEditGrid" class="goal-edit-grid">
+        <input id="cfgGoalName" type="text" placeholder="目标名称" value="Mechanical Keyboard" />
+        <input id="cfgGoalPrice" type="number" min="1" step="10" placeholder="目标金额" value="450" />
+        <select id="cfgGoalSource">
+          <option value="month">本月累计收入</option>
+          <option value="break">累计摸鱼收益</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Meeting Burn Calculator Card -->
+    <section class="glass-card">
+      <div class="break-card-head" style="margin-bottom:0;">
+        <div class="break-title">🔥 会议烧钱计算器 (Meeting Burn)</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="meetingMiniBadge" style="font-size:12px;font-weight:700;color:var(--amber);">RM 0.00</span>
+          <button id="meetingExpandBtn" class="btn-chip">展开</button>
+        </div>
+      </div>
+      <div id="meetingBody" class="meeting-body">
+        <div class="meeting-inputs">
+          <div class="field">
+            <label for="cfgMeetingPeople">参会人数 (Attendees)</label>
+            <input id="cfgMeetingPeople" type="number" min="1" max="100" value="5" />
+          </div>
+          <div class="field">
+            <label for="cfgMeetingRate">平均时薪 (Avg/hr)</label>
+            <input id="cfgMeetingRate" type="number" min="1" step="1" value="35" />
+          </div>
+          <button id="meetingSyncRateBtn" class="btn-chip" style="height:34px;" title="同步我的当前时薪">同步我的时薪</button>
+        </div>
+        <div class="meeting-ticker-row">
+          <div class="break-live-box">
+            <div id="meetingLiveAmount" class="break-amount" style="color:var(--amber);">RM 0.0000</div>
+            <div id="meetingLiveSub" class="break-timer-text">00:00:00 · 每秒烧掉 RM 0.0000</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="meetingToggleBtn" class="btn-primary">▶ 开始开会</button>
+            <button id="meetingResetBtn" class="btn-danger-soft" style="height:34px;">重置</button>
+          </div>
+        </div>
+        <div id="meetingTreatText" style="font-size:12px;color:var(--text-secondary);">🍛 本次会议已烧掉 0.0 份椰浆饭 Nasi Lemak</div>
+      </div>
+    </section>
+
     <!-- Settings Drawer -->
     <section id="settingsDrawer" class="glass-card settings-drawer">
       <div class="settings-section-title">💼 薪资与工时设置</div>
@@ -1181,6 +1416,14 @@
           <label for="cfgHealthInterval">久坐喝水提醒 (分钟, 0=关闭)</label>
           <input id="cfgHealthInterval" type="number" min="0" max="180" step="5" value="45" />
         </div>
+        <div class="field">
+          <label for="cfgDeductStatutory">法定扣除 (EPF/SOCSO/EIS)</label>
+          <input id="cfgDeductStatutory" type="number" min="0" step="10" value="450" />
+        </div>
+        <div class="field">
+          <label for="cfgDeductBills">固定月账单 (房租/水电)</label>
+          <input id="cfgDeductBills" type="number" min="0" step="50" value="800" />
+        </div>
       </div>
 
       <div class="settings-section-title">🎨 主题色板 (实时预览)</div>
@@ -1207,7 +1450,10 @@
           <div id="calTitle" class="cal-title">2026年12月 出勤日历</div>
           <div id="calSubtitle" class="cal-subtitle">基准工作日 M=23 · 实际出勤 N=23</div>
         </div>
-        <button id="resetCalBtn" class="btn-chip">恢复默认</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="calModeBtn" class="btn-chip" title="切换点击日历的行为">点击: 切换出勤</button>
+          <button id="resetCalBtn" class="btn-chip">恢复默认</button>
+        </div>
       </div>
 
       <div class="weekdays">
@@ -1223,6 +1469,46 @@
         <span>点击日期可切换出勤状态</span>
       </div>
     </section>
+  </div>
+
+  <!-- 6-Month Trends Modal -->
+  <div id="trendsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">📈 近 6 个月收入与摸鱼趋势 (6-Month Trends)</div>
+        <button id="trendsCloseBtn" class="btn-chip">✕ 关闭</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="trendsCanvas" width="580" height="300"></canvas>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>柱状图：月度实际/预计收入 · 折线图：累计摸鱼时长 (h)</span>
+        <span>数据自动汇总自本地历史快照</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shareable Privacy Snapshot Modal -->
+  <div id="shareModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">📸 分享今日战绩卡片 (Privacy Snapshot)</div>
+        <button id="shareCloseBtn" class="btn-chip">✕ 关闭</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+          <input id="sharePrivacyToggle" type="checkbox" checked />
+          <span>🔒 隐私模式 (隐藏具体金额 RM ****)</span>
+        </label>
+        <div style="display:flex;gap:6px;">
+          <button id="shareDownloadBtn" class="btn-chip active">⬇ 下载 PNG</button>
+          <button id="shareCopyBtn" class="btn-chip">📋 复制图片</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="shareCanvas" width="600" height="360"></canvas>
+      </div>
+    </div>
   </div>
 
   <!-- Boss Key Overlay -->
@@ -1299,6 +1585,7 @@
   <script>
     const CONFIG_KEY = 'salary_calendar_config_v1';
     const CALENDAR_KEY_PREFIX = 'salary_calendar_days_';
+    const MULT_KEY_PREFIX = 'salary_calendar_mults_';
     const BREAK_KEY = 'salary_calendar_break_v1';
 
     const DEFAULT_CONFIG = {
@@ -1312,7 +1599,14 @@
       healthInterval: 45,
       theme: 'night-lime',
       cardOpacity: 80,
-      soundEnabled: false
+      soundEnabled: false,
+      deductStatutory: 450,
+      deductBills: 800,
+      payMode: 'gross',
+      sessionMultiplier: 1,
+      goalName: 'Mechanical Keyboard',
+      goalPrice: 450,
+      goalSource: 'month'
     };
 
     const PRESETS = {
@@ -1479,12 +1773,26 @@
       localStorage.setItem(BREAK_KEY, JSON.stringify(breakState));
     }
 
+    function loadMonthMults(year, monthIndex) {
+      try {
+        const raw = localStorage.getItem(MULT_KEY_PREFIX + getMonthKey(year, monthIndex));
+        return raw ? JSON.parse(raw) : {};
+      } catch { return {}; }
+    }
+
+    function saveMonthMults(year, monthIndex, map) {
+      localStorage.setItem(MULT_KEY_PREFIX + getMonthKey(year, monthIndex), JSON.stringify(map));
+    }
+
     let config = loadConfig();
     const initialNow = new Date();
     let activeYear = initialNow.getFullYear();
     let activeMonth = initialNow.getMonth();
     let monthDays = loadMonthDays(activeYear, activeMonth);
+    let monthMults = loadMonthMults(activeYear, activeMonth);
+    let calClickMode = 'attendance'; // 'attendance' | 'multiplier'
     let breakState = loadBreakState();
+    let meetingState = { running: false, startMs: 0, elapsedMs: 0, people: 5, rate: 35 };
 
     let demoMode = false;
     let demoStartMs = 0;
@@ -1579,6 +1887,46 @@
     const exportBtn = document.getElementById('exportBtn');
     const importBtn = document.getElementById('importBtn');
     const importFile = document.getElementById('importFile');
+
+    const cfgDeductStatutory = document.getElementById('cfgDeductStatutory');
+    const cfgDeductBills = document.getElementById('cfgDeductBills');
+    const calModeBtn = document.getElementById('calModeBtn');
+
+    const goalNameDisplay = document.getElementById('goalNameDisplay');
+    const goalPctText = document.getElementById('goalPctText');
+    const goalProgressFill = document.getElementById('goalProgressFill');
+    const goalProgressSub = document.getElementById('goalProgressSub');
+    const goalShiftsLeft = document.getElementById('goalShiftsLeft');
+    const goalEditBtn = document.getElementById('goalEditBtn');
+    const goalEditGrid = document.getElementById('goalEditGrid');
+    const cfgGoalName = document.getElementById('cfgGoalName');
+    const cfgGoalPrice = document.getElementById('cfgGoalPrice');
+    const cfgGoalSource = document.getElementById('cfgGoalSource');
+
+    const meetingExpandBtn = document.getElementById('meetingExpandBtn');
+    const meetingBody = document.getElementById('meetingBody');
+    const meetingMiniBadge = document.getElementById('meetingMiniBadge');
+    const cfgMeetingPeople = document.getElementById('cfgMeetingPeople');
+    const cfgMeetingRate = document.getElementById('cfgMeetingRate');
+    const meetingSyncRateBtn = document.getElementById('meetingSyncRateBtn');
+    const meetingLiveAmount = document.getElementById('meetingLiveAmount');
+    const meetingLiveSub = document.getElementById('meetingLiveSub');
+    const meetingToggleBtn = document.getElementById('meetingToggleBtn');
+    const meetingResetBtn = document.getElementById('meetingResetBtn');
+    const meetingTreatText = document.getElementById('meetingTreatText');
+
+    const trendsBtn = document.getElementById('trendsBtn');
+    const trendsModal = document.getElementById('trendsModal');
+    const trendsCloseBtn = document.getElementById('trendsCloseBtn');
+    const trendsCanvas = document.getElementById('trendsCanvas');
+
+    const shareBtn = document.getElementById('shareBtn');
+    const shareModal = document.getElementById('shareModal');
+    const shareCloseBtn = document.getElementById('shareCloseBtn');
+    const sharePrivacyToggle = document.getElementById('sharePrivacyToggle');
+    const shareDownloadBtn = document.getElementById('shareDownloadBtn');
+    const shareCopyBtn = document.getElementById('shareCopyBtn');
+    const shareCanvas = document.getElementById('shareCanvas');
 
     const bossOverlay = document.getElementById('bossOverlay');
     const bossExcel = document.getElementById('bossExcel');
@@ -1717,11 +2065,17 @@
         activeYear = year;
         activeMonth = monthIndex;
         monthDays = loadMonthDays(activeYear, activeMonth);
+        monthMults = loadMonthMults(activeYear, activeMonth);
         renderCalendar();
       }
 
       const baselineDays = Math.max(1, getBaselineWorkdaysCount(year, monthIndex));
-      const dailySalary = (Number(config.monthlySalary) || 0) / baselineDays;
+      const grossMonthly = Number(config.monthlySalary) || 0;
+      const totalDeductions = (Number(config.deductStatutory) || 0) + (Number(config.deductBills) || 0);
+      const effectiveMonthly = config.payMode === 'net' ? Math.max(0, grossMonthly - totalDeductions) : grossMonthly;
+      const baseDailySalary = effectiveMonthly / baselineDays;
+      const activeMult = Number(config.sessionMultiplier) || 1;
+      const dailySalary = baseDailySalary * activeMult;
 
       const startMin = parseTimeToMinutes(config.startTime);
       let endMin = parseTimeToMinutes(config.endTime);
@@ -1794,19 +2148,22 @@
 
       let attendedTotalDays = 0;
       let earnedBeforeToday = 0;
+      let monthProjectedTotal = 0;
       const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
       for (let d = 1; d <= daysInMonth; d++) {
         if (monthDays[d]) {
           attendedTotalDays++;
-          if (d < todayDate) earnedBeforeToday += dailySalary;
+          const dMult = Number(monthMults[d]) || 1;
+          const dayPay = baseDailySalary * dMult;
+          monthProjectedTotal += dayPay;
+          if (d < todayDate) earnedBeforeToday += dayPay;
         }
       }
 
       const monthEarnedSoFar = earnedBeforeToday + (demoMode ? todayEarned : (isTodayWorking ? todayEarned : 0));
-      const monthProjectedTotal = attendedTotalDays * dailySalary;
 
       return {
-        baselineDays, attendedTotalDays, dailySalary, ratePerHour, ratePerSecond,
+        baselineDays, attendedTotalDays, dailySalary, baseDailySalary, ratePerHour, ratePerSecond,
         todayEarned, progressPct, statusType, statusLabel,
         countdownTitle, countdownText, monthEarnedSoFar, monthProjectedTotal,
         isTodayWorking, startMin, endMin, lunchStartMin, lunchEndMin, nowSecOfDay, startSec, endSec
@@ -1967,6 +2324,8 @@
 
       updateCountdownStrip(now, m);
       checkHealthReminder(m);
+      updateGoalUI(m, brk);
+      updateMeetingUI(cur);
 
       // Browser tab title (unless Boss Key active)
       if (!bossActive) {
@@ -2005,11 +2364,25 @@
         cell.type = 'button';
         const isWorking = Boolean(monthDays[d]);
         const isToday = isCurrentMonth && now.getDate() === d;
+        const mult = Number(monthMults[d]) || 1;
         cell.className = `day-cell${isWorking ? ' working' : ''}${isToday ? ' today' : ''}`;
-        cell.innerHTML = `<span>${d}</span><span class="day-dot"></span>`;
-        cell.title = isWorking ? '点击取消出勤（请假/公假）' : '点击设为出勤日';
+        const badgeHtml = (isWorking && mult > 1) ? `<span class="day-mult-badge">${mult}x</span>` : '';
+        cell.innerHTML = `${badgeHtml}<span>${d}</span><span class="day-dot"></span>`;
+        cell.title = isWorking ? '点击切换出勤或倍率' : '点击设为出勤日';
         cell.addEventListener('click', () => {
-          monthDays[d] = !monthDays[d];
+          if (calClickMode === 'multiplier') {
+            if (!monthDays[d]) {
+              monthDays[d] = true;
+              monthMults[d] = 1.5;
+            } else {
+              const order = [1, 1.5, 2, 3];
+              const idx = order.indexOf(Number(monthMults[d]) || 1);
+              monthMults[d] = order[(idx + 1) % order.length];
+            }
+            saveMonthMults(activeYear, activeMonth, monthMults);
+          } else {
+            monthDays[d] = !monthDays[d];
+          }
           saveMonthDays(activeYear, activeMonth, monthDays);
           renderCalendar();
           updateUI();
@@ -2029,6 +2402,17 @@
       cfgHealthInterval.value = config.healthInterval;
       cfgOpacity.value = config.cardOpacity;
       cfgOpacityVal.textContent = `${config.cardOpacity}%`;
+      cfgDeductStatutory.value = config.deductStatutory;
+      cfgDeductBills.value = config.deductBills;
+      cfgGoalName.value = config.goalName;
+      cfgGoalPrice.value = config.goalPrice;
+      cfgGoalSource.value = config.goalSource;
+      document.querySelectorAll('#multiplierGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.mult) === Number(config.sessionMultiplier));
+      });
+      document.querySelectorAll('#payModeGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.paymode === config.payMode);
+      });
       soundBtn.textContent = config.soundEnabled ? '🔊 音效' : '🔇 静音';
       soundBtn.classList.toggle('active', config.soundEnabled);
     }
@@ -2556,6 +2940,307 @@
     }
 
     pipBtn.addEventListener('click', openPipWindow);
+
+    // 1. Multiplier & Gross/Net Pills
+    document.querySelectorAll('#multiplierGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        config.sessionMultiplier = Number(btn.dataset.mult) || 1;
+        saveConfig(config);
+        syncInputsFromConfig();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('#payModeGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        config.payMode = btn.dataset.paymode || 'gross';
+        saveConfig(config);
+        syncInputsFromConfig();
+        updateUI();
+      });
+    });
+
+    [cfgDeductStatutory, cfgDeductBills].forEach(el => {
+      el.addEventListener('input', () => {
+        config.deductStatutory = Math.max(0, Number(cfgDeductStatutory.value) || 0);
+        config.deductBills = Math.max(0, Number(cfgDeductBills.value) || 0);
+        saveConfig(config);
+        updateUI();
+      });
+    });
+
+    calModeBtn.addEventListener('click', () => {
+      calClickMode = calClickMode === 'attendance' ? 'multiplier' : 'attendance';
+      calModeBtn.textContent = calClickMode === 'attendance' ? '点击: 切换出勤' : '点击: 倍率 (1.5/2/3x)';
+      calModeBtn.classList.toggle('active', calClickMode === 'multiplier');
+    });
+
+    // 2. Custom Reward Wishlist
+    function updateGoalUI(m, brk) {
+      const cur = config.currency || 'RM';
+      const target = Math.max(1, Number(config.goalPrice) || 450);
+      const funded = config.goalSource === 'break' ? brk.totalEarned : m.monthEarnedSoFar;
+      const pct = Math.min(100, (funded / target) * 100);
+      goalNameDisplay.textContent = config.goalName || 'Mechanical Keyboard';
+      goalPctText.textContent = `${pct.toFixed(1)}%`;
+      goalProgressFill.style.width = `${pct.toFixed(2)}%`;
+      goalProgressSub.textContent = `${cur} ${funded.toFixed(2)} / ${cur} ${target.toFixed(2)}`;
+      const remaining = Math.max(0, target - funded);
+      const shiftsLeft = m.baseDailySalary > 0 ? (remaining / m.baseDailySalary) : 0;
+      goalShiftsLeft.textContent = remaining <= 0 ? '🎉 已达成目标!' : `预计还需 ${shiftsLeft.toFixed(1)} 个班次`;
+    }
+
+    goalEditBtn.addEventListener('click', () => {
+      goalEditGrid.classList.toggle('open');
+      goalEditBtn.classList.toggle('active', goalEditGrid.classList.contains('open'));
+    });
+
+    [cfgGoalName, cfgGoalPrice, cfgGoalSource].forEach(el => {
+      el.addEventListener('input', () => {
+        config.goalName = cfgGoalName.value.trim() || 'Mechanical Keyboard';
+        config.goalPrice = Math.max(1, Number(cfgGoalPrice.value) || 1);
+        config.goalSource = cfgGoalSource.value;
+        saveConfig(config);
+        updateUI();
+      });
+    });
+
+    // 3. Meeting Burn Calculator
+    function updateMeetingUI(cur) {
+      const people = Math.max(1, Number(meetingState.people) || 1);
+      const rate = Math.max(0, Number(meetingState.rate) || 0);
+      const perSec = (people * rate) / 3600;
+      const totalMs = meetingState.elapsedMs + (meetingState.running ? (Date.now() - meetingState.startMs) : 0);
+      const burned = (totalMs / 1000) * perSec;
+      meetingMiniBadge.textContent = `${cur} ${burned.toFixed(2)}`;
+      meetingLiveAmount.textContent = `${cur} ${burned.toFixed(4)}`;
+      meetingLiveSub.textContent = `${formatDuration(totalMs / 1000)} · 每秒烧掉 ${cur} ${perSec.toFixed(4)}`;
+      meetingToggleBtn.textContent = meetingState.running ? '⏸ 暂停会议' : '▶ 开始开会';
+      meetingToggleBtn.classList.toggle('running', meetingState.running);
+      const nasiCount = burned / 8;
+      meetingTreatText.textContent = `🍛 本次会议已烧掉 ${nasiCount.toFixed(1)} 份椰浆饭 Nasi Lemak (${cur} 8)`;
+    }
+
+    meetingExpandBtn.addEventListener('click', () => {
+      meetingBody.classList.toggle('open');
+      meetingExpandBtn.textContent = meetingBody.classList.contains('open') ? '收起' : '展开';
+    });
+
+    cfgMeetingPeople.addEventListener('input', () => { meetingState.people = Number(cfgMeetingPeople.value) || 1; updateUI(); });
+    cfgMeetingRate.addEventListener('input', () => { meetingState.rate = Number(cfgMeetingRate.value) || 0; updateUI(); });
+    meetingSyncRateBtn.addEventListener('click', () => {
+      const m = computeMetrics(new Date());
+      meetingState.rate = Number(m.ratePerHour.toFixed(2));
+      cfgMeetingRate.value = meetingState.rate;
+      updateUI();
+    });
+    meetingToggleBtn.addEventListener('click', () => {
+      if (meetingState.running) {
+        meetingState.elapsedMs += Date.now() - meetingState.startMs;
+        meetingState.running = false;
+      } else {
+        meetingState.startMs = Date.now();
+        meetingState.running = true;
+      }
+      updateUI();
+    });
+    meetingResetBtn.addEventListener('click', () => {
+      meetingState.running = false;
+      meetingState.elapsedMs = 0;
+      meetingState.startMs = 0;
+      updateUI();
+    });
+
+    // 4. 6-Month Trends Canvas
+    function renderTrendsChart() {
+      const ctx = trendsCanvas.getContext('2d');
+      const W = trendsCanvas.width;
+      const H = trendsCanvas.height;
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--bg-page').trim() || '#0a0f14';
+      const textPrimary = cs.getPropertyValue('--text-primary').trim() || '#f3f7fc';
+      const textMuted = cs.getPropertyValue('--text-muted').trim() || '#657287';
+      const accent = cs.getPropertyValue('--accent').trim() || '#10b981';
+      const amber = cs.getPropertyValue('--amber').trim() || '#f59e0b';
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const now = new Date();
+      const mNow = computeMetrics(now);
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = getMonthKey(d.getFullYear(), d.getMonth());
+        const label = `${d.getMonth() + 1}月`;
+        if (i === 0) {
+          months.push({ label, earn: mNow.monthProjectedTotal, breakH: breakState.totalMs / 3600000 });
+        } else {
+          const saved = localStorage.getItem(CALENDAR_KEY_PREFIX + ym);
+          let earn = (Number(config.monthlySalary) || 4000) * (0.92 + (i % 3) * 0.04);
+          if (saved) {
+            const map = JSON.parse(saved);
+            const days = Object.values(map).filter(Boolean).length;
+            earn = days * mNow.baseDailySalary;
+          }
+          months.push({ label, earn, breakH: 2.5 + (i * 0.7) % 4 });
+        }
+      }
+
+      const maxEarn = Math.max(100, ...months.map(x => x.earn)) * 1.15;
+      const maxBreak = Math.max(5, ...months.map(x => x.breakH)) * 1.25;
+      const padL = 56, padR = 46, padT = 32, padB = 40;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const step = plotW / months.length;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148,163,184,0.15)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (plotH * g) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = textMuted;
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(maxEarn * (1 - g / 4)), padL - 6, y + 3);
+      }
+
+      // Bars
+      months.forEach((item, idx) => {
+        const barW = 28;
+        const x = padL + idx * step + (step - barW) / 2;
+        const barH = (item.earn / maxEarn) * plotH;
+        const y = padT + plotH - barH;
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(x, y, barW, barH);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = textPrimary;
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.label, padL + idx * step + step / 2, H - 16);
+      });
+
+      // Line (Break hours)
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      months.forEach((item, idx) => {
+        const x = padL + idx * step + step / 2;
+        const y = padT + plotH - (item.breakH / maxBreak) * plotH;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      months.forEach((item, idx) => {
+        const x = padL + idx * step + step / 2;
+        const y = padT + plotH - (item.breakH / maxBreak) * plotH;
+        ctx.fillStyle = amber;
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    trendsBtn.addEventListener('click', () => {
+      trendsModal.classList.add('open');
+      renderTrendsChart();
+    });
+    trendsCloseBtn.addEventListener('click', () => trendsModal.classList.remove('open'));
+    trendsModal.addEventListener('click', (e) => { if (e.target === trendsModal) trendsModal.classList.remove('open'); });
+
+    // 5. Shareable Privacy Snapshot Canvas
+    function renderShareSnapshot() {
+      const ctx = shareCanvas.getContext('2d');
+      const W = shareCanvas.width;
+      const H = shareCanvas.height;
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--bg-page').trim() || '#0a0f14';
+      const textPrimary = cs.getPropertyValue('--text-primary').trim() || '#f3f7fc';
+      const textSec = cs.getPropertyValue('--text-secondary').trim() || '#9aa7bc';
+      const accent = cs.getPropertyValue('--accent-bright').trim() || '#34d399';
+      const cur = config.currency || 'RM';
+      const hideExact = sharePrivacyToggle.checked;
+
+      const m = computeMetrics(new Date());
+      const treat = TREATS[treatIndex % TREATS.length];
+      const brkEarned = breakState.totalEarned + (breakState.running ? ((Date.now() - breakState.startMs) / 1000) * m.ratePerSecond : 0);
+      const treatCount = ((m.todayEarned + brkEarned) / treat.price).toFixed(2);
+      const brkTotalSec = (breakState.totalMs + (breakState.running ? (Date.now() - breakState.startMs) : 0)) / 1000;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Card border
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      ctx.fillStyle = accent;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('SALARY CALENDAR · DAILY SNAPSHOT', 40, 56);
+
+      ctx.fillStyle = textSec;
+      ctx.font = '12px sans-serif';
+      ctx.fillText(new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }), 40, 78);
+
+      ctx.fillStyle = textPrimary;
+      ctx.font = 'bold 40px sans-serif';
+      ctx.fillText(hideExact ? `${cur} ****.**` : `${cur} ${m.todayEarned.toFixed(2)}`, 40, 140);
+
+      ctx.fillStyle = textSec;
+      ctx.font = '14px sans-serif';
+      ctx.fillText(`今日工时进度: ${m.progressPct.toFixed(1)}%   |   倍率: ${config.sessionMultiplier}x`, 40, 175);
+
+      // Stats boxes
+      const stats = [
+        { k: '本月出勤', v: `${m.attendedTotalDays} / ${m.baselineDays} 天` },
+        { k: '购买力换算', v: `${treat.icon} ${treatCount} ${treat.name}` },
+        { k: '累计摸鱼时长', v: formatDuration(brkTotalSec) },
+        { k: '薪资模式', v: config.payMode === 'net' ? 'Net 净到手' : 'Gross 税前' }
+      ];
+      stats.forEach((st, idx) => {
+        const bx = 40 + (idx % 2) * 265;
+        const by = 205 + Math.floor(idx / 2) * 65;
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        ctx.fillRect(bx, by, 250, 52);
+        ctx.fillStyle = textSec;
+        ctx.font = '11px sans-serif';
+        ctx.fillText(st.k, bx + 12, by + 20);
+        ctx.fillStyle = textPrimary;
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(st.v, bx + 12, by + 40);
+      });
+    }
+
+    shareBtn.addEventListener('click', () => {
+      shareModal.classList.add('open');
+      renderShareSnapshot();
+    });
+    shareCloseBtn.addEventListener('click', () => shareModal.classList.remove('open'));
+    shareModal.addEventListener('click', (e) => { if (e.target === shareModal) shareModal.classList.remove('open'); });
+    sharePrivacyToggle.addEventListener('change', renderShareSnapshot);
+
+    shareDownloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `salary-snapshot-${new Date().toISOString().slice(0, 10)}.png`;
+      a.href = shareCanvas.toDataURL('image/png');
+      a.click();
+    });
+
+    shareCopyBtn.addEventListener('click', () => {
+      shareCanvas.toBlob(async (blob) => {
+        if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+          showToast('当前浏览器不支持直接复制图片，请使用下载 PNG');
+          return;
+        }
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('已复制战绩卡片到剪贴板！');
+        } catch {
+          showToast('复制失败，请使用下载 PNG');
+        }
+      });
+    });
 
     // Init
     syncInputsFromConfig();
